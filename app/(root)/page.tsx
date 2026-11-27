@@ -11,6 +11,7 @@ import {
   buildFilterHref,
   DEFAULT_SORT,
   parseSort,
+  toSearchPattern,
   type ActiveFilters,
 } from "@/lib/news-filters";
 import { client, contentCache } from "@/sanity/lib/client";
@@ -88,7 +89,7 @@ export default async function Home({
       // `sanity typegen` can still derive result types. See sanity/lib/queries.ts.
       query: activeSort === "popular" ? NEWS_POPULAR_QUERY : NEWS_LATEST_QUERY,
       params: {
-        search: query || null,
+        search: toSearchPattern(query),
         // `null` rather than `undefined`: the GROQ filter tests `defined($category)`,
         // and an absent param would be a missing-parameter error.
         category: category || null,

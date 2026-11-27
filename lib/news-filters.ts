@@ -52,3 +52,27 @@ export const buildFilterHref = (
   const queryString = params.toString();
   return queryString ? `/?${queryString}` : "/";
 };
+
+/** Longest search term sent to Sanity; the input enforces the same limit. */
+export const MAX_QUERY_LENGTH = 100;
+
+/**
+ * Turn what the reader typed into a GROQ `match` pattern.
+ *
+ * `match` compares whole tokens, so the raw term "tech" did not find
+ * "technology" — a search only worked if every word was typed in full. A
+ * trailing `*` on each word makes it a prefix match; with several words, all
+ * of them still have to match.
+ *
+ * Returns null for an empty term, which the queries read as "no search".
+ */
+export const toSearchPattern = (query?: string | null): string | null => {
+  const words = (query ?? "")
+    .slice(0, MAX_QUERY_LENGTH)
+    .split(/\s+/)
+    // The reader's own wildcards and quotes would change the pattern's meaning.
+    .map((word) => word.replace(/[*"]/g, ""))
+    .filter(Boolean);
+
+  return words.length > 0 ? words.map((word) => `${word}*`).join(" ") : null;
+};

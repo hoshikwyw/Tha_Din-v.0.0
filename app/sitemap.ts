@@ -4,6 +4,7 @@ import { siteConfig } from "@/lib/site";
 import { client } from "@/sanity/lib/client";
 import {
   AUTHORS_SITEMAP_QUERY,
+  CATEGORIES_QUERY,
   NEWS_SITEMAP_QUERY,
 } from "@/sanity/lib/queries";
 
@@ -13,6 +14,7 @@ import {
  * added query is untyped until that runs.
  */
 type SitemapDoc = { _id: string; _updatedAt: string };
+type SitemapCategory = { slug?: { current?: string | null } | null };
 
 // Rebuild the sitemap at most hourly rather than on every crawler request.
 export const revalidate = 3600;
@@ -20,11 +22,13 @@ export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let news: SitemapDoc[] = [];
   let authors: SitemapDoc[] = [];
+  let categories: SitemapCategory[] = [];
 
   try {
-    [news, authors] = await Promise.all([
+    [news, authors, categories] = await Promise.all([
       client.fetch<SitemapDoc[]>(NEWS_SITEMAP_QUERY),
       client.fetch<SitemapDoc[]>(AUTHORS_SITEMAP_QUERY),
+      client.fetch<SitemapCategory[]>(CATEGORIES_QUERY),
     ]);
   } catch (error) {
     // A Sanity outage should still yield a valid sitemap of static routes
@@ -55,5 +59,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }));
 
-  return [...staticRoutes, ...newsRoutes, ...authorRoutes];
+  // Category listings are indexable pages (see generateMetadata on the home
+  // page) but were never listed here.
+  const categoryRoutes: MetadataRoute.Sitemap = categories
+    .filter((item) => item.slug?.current)
+    .map((item) => ({
+      url: `${siteConfig.url}/?category=${encodeURIComponent(item.slug!.current as string)}`,
+      changeFrequency: "daily",
+      priority: 0.6,
+    }));
+
+  return [...staticRoutes, ...categoryRoutes, ...newsRoutes, ...authorRoutes];
 }

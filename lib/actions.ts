@@ -22,6 +22,17 @@ const UNAUTHORIZED = {
   status: "ERROR" as const,
 };
 
+/**
+ * `slugify` in strict mode keeps only Latin letters and digits, so a title
+ * written entirely in Burmese (or any other non-Latin script) came out as an
+ * empty string. For a category that was fatal: the home-page filter skips
+ * categories with no slug, so the category existed but could never be selected.
+ * Fall back to a short random slug rather than an empty one.
+ */
+const toSlug = (title: string, prefix: string) =>
+  slugify(title, { lower: true, strict: true }) ||
+  `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
+
 /** Turn a ZodError into the single message most useful to the user. */
 const firstZodMessage = (error: z.ZodError) =>
   error.errors[0]?.message ?? "Please check your inputs and try again";
@@ -34,7 +45,10 @@ export const createNews = async (
   pitch: string,
 ): Promise<ActionResponse> => {
   const session = await requireAdmin();
-  if (!session) return parseServerActionResponse(UNAUTHORIZED);
+  // `session.id` is the author document id. It is missing when the author
+  // lookup failed at sign-in, and publishing then would store a story with a
+  // broken author reference.
+  if (!session?.id) return parseServerActionResponse(UNAUTHORIZED);
 
   // Re-validate on the server. The client-side check in the form is a UX
   // affordance only — a server action is a public HTTP endpoint and can be
@@ -58,7 +72,7 @@ export const createNews = async (
     throw error;
   }
 
-  const slug = slugify(values.title, { lower: true, strict: true });
+  const slug = toSlug(values.title, "story");
 
   try {
     const imageAsset = await writeClient.assets.upload("image", values.image, {
@@ -124,9 +138,22 @@ export const createCategory = async (
     throw error;
   }
 
-  const slug = slugify(values.title, { lower: true, strict: true });
+  const slug = toSlug(values.title, "category");
 
   try {
+    // Two categories with the same name share a slug, and the filter would
+    // then show both under either chip. Refuse the duplicate instead.
+    const existingId = await writeClient.fetch<string | null>(
+      `*[_type == "category" && (slug.current == $slug || lower(title) == $title)][0]._id`,
+      { slug, title: values.title.toLowerCase() },
+    );
+    if (existingId) {
+      return parseServerActionResponse({
+        error: "A category with this name already exists.",
+        status: "ERROR",
+      });
+    }
+
     const result = await writeClient.create({
       _type: "category",
       title: values.title,

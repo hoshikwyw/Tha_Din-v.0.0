@@ -2,7 +2,7 @@ import React from 'react'
 import Form from 'next/form'
 import SearchFormReset from './SearchFormReset'
 import { Search } from 'lucide-react'
-import { DEFAULT_SORT, type SortValue } from '@/lib/news-filters'
+import { DEFAULT_SORT, MAX_QUERY_LENGTH, type SortValue } from '@/lib/news-filters'
 
 const SearchForm = ({
   query,
@@ -33,6 +33,7 @@ const SearchForm = ({
         type="search"
         enterKeyHint="search"
         autoComplete="off"
+        maxLength={MAX_QUERY_LENGTH}
         // Was hardcoded to "", so after searching the box looked empty and you
         // could not see or refine the term you had just searched for.
         //

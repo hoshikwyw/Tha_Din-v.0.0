@@ -2,7 +2,26 @@ import { withSentryConfig } from "@sentry/nextjs";
 import type { NextConfig } from "next";
 import { ALLOWED_IMAGE_HOSTS } from "./lib/images";
 
+/**
+ * Baseline response headers. None were set before.
+ *
+ * SAMEORIGIN rather than DENY: the Sanity Studio at /studio frames pages from
+ * this same origin for previews.
+ */
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
+];
+
 const nextConfig: NextConfig = {
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   // Type errors now fail the build. They were being ignored, which is how the
   // broken `next-auth.d.ts` module augmentation went unnoticed.
   typescript: {
