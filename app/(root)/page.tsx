@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { SearchX } from "lucide-react";
 import NewsCard, { NewsCardType } from "@/components/news/NewsCard";
 import NewsFilters, { type FilterCategory } from "@/components/news/NewsFilters";
 import SearchForm from "@/components/news/SearchForm";
+import EmptyState from "@/components/shared/EmptyState";
+import { Button } from "@/components/ui/button";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import {
   buildFilterHref,
@@ -97,33 +101,47 @@ export default async function Home({
     (item) => item.slug?.current === category,
   );
 
-  const heading = query
-    ? `Search result for "${query}"`
-    : activeCategory
-      ? `${activeCategory.title} news`
-      : activeSort === "popular"
-        ? "Most read"
-        : "All news";
+  const isFiltered = Boolean(query || category);
+
+  // Shown as the page <h1> while a search or category is active, so the
+  // reader sees what they are looking at without scrolling past a hero.
+  const filterHeading = query
+    ? `Search results for "${query}"`
+    : `${activeCategory?.title ?? category?.replace(/-/g, " ") ?? ""} news`;
+
+  const listHeading = activeSort === "popular" ? "Most read" : "Latest stories";
+
+  // The lead-story layout needs a grid underneath it to read as a feature;
+  // with one or two results it would just be an oversized card. Search results
+  // stay a uniform grid — relevance has no "lead".
+  const showLead = !query && (posts?.length ?? 0) > 2;
 
   return (
     <>
-      <section className="page-header">
-        <h1 className="heading">
-          Curated News Highlights: Stories that Spark Curiosity and Innovation
-        </h1>
-        <p className="sub-heading !max-w-3xl">
-          Discover a curated selection of engaging and insightful news stories
-          spanning the latest in technology, healthcare, and industry trends.
-          This collection highlights breakthrough innovations, transformative
-          advancements, and impactful developments shaping the future across
-          various sectors. Dive in to stay informed and inspired by news that
-          matters.
-        </p>
-        <SearchForm query={query ?? ""} category={category} sort={activeSort} />
-      </section>
+      {isFiltered ? (
+        <section className="page-header page-header--compact">
+          <p className="tag">{query ? "Search" : "Category"}</p>
+          <h1 className="heading">{filterHeading}</h1>
+          <SearchForm query={query ?? ""} category={category} sort={activeSort} />
+        </section>
+      ) : (
+        <section className="page-header">
+          <p className="tag">{siteConfig.name}</p>
+          <h1 className="heading">Curated news highlights</h1>
+          {/* Was a 60-word paragraph that pushed the first story below the
+              fold on every screen size. One line says the same thing. */}
+          <p className="sub-heading">
+            Stories that spark curiosity and innovation, across technology,
+            healthcare and industry.
+          </p>
+          <SearchForm query="" category={category} sort={activeSort} />
+        </section>
+      )}
 
-      <section className="section_container">
-        <h2 className="text-30-bold">{heading}</h2>
+      <section className="section_container" aria-labelledby="news-list-heading">
+        <h2 id="news-list-heading" className="text-30-bold">
+          {listHeading}
+        </h2>
 
         <NewsFilters
           categories={categories ?? []}
@@ -131,19 +149,39 @@ export default async function Home({
           total={posts?.length ?? 0}
         />
 
-        {/* The empty state lives outside the <ul>: a bare <p> is not valid as a
-            direct child of a list, and an empty <ul> is meaningless to a
-            screen reader. */}
+        {/* The empty state lives outside the <ul>: an empty list is
+            meaningless to a screen reader. */}
         {posts?.length > 0 ? (
           <ul className="mt-7 card_grid">
-            {posts.map((post: NewsCardType) => (
-              <NewsCard key={post?._id} post={post} />
+            {posts.map((post: NewsCardType, index: number) => (
+              <NewsCard
+                key={post?._id}
+                post={post}
+                featured={showLead && index === 0}
+                priority={index === 0}
+              />
             ))}
           </ul>
         ) : (
-          <p className="no-result mt-7">
-            No stories match these filters.
-          </p>
+          <EmptyState
+            className="mt-7"
+            icon={<SearchX className="size-6" />}
+            title="No stories found"
+            description={
+              query
+                ? `Nothing matches "${query}"${category ? " in this category" : ""}. Check the spelling or try a broader term.`
+                : category
+                  ? "There are no stories in this category yet."
+                  : "No stories have been published yet. Check back soon."
+            }
+            action={
+              isFiltered ? (
+                <Button asChild variant="outline">
+                  <Link href="/">Clear filters</Link>
+                </Button>
+              ) : undefined
+            }
+          />
         )}
       </section>
     </>

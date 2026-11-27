@@ -30,6 +30,9 @@ const SearchForm = ({
       <input
         id="search-query"
         name="query"
+        type="search"
+        enterKeyHint="search"
+        autoComplete="off"
         // Was hardcoded to "", so after searching the box looked empty and you
         // could not see or refine the term you had just searched for.
         //
@@ -44,7 +47,7 @@ const SearchForm = ({
       <div className="flex gap-2 shrink-0">
         {query && <SearchFormReset />}
         <button type="submit" className="search-btn text-white" aria-label="Search">
-          <Search className="size-5" />
+          <Search className="size-5" aria-hidden="true" />
         </button>
       </div>
     </Form>

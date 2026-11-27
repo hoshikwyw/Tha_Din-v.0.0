@@ -23,17 +23,17 @@ export default function Loading() {
         <div className="filter-bar">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Skeleton className="h-3 w-20 rounded-full" />
-            <Skeleton className="h-9 w-44 rounded-full" />
+            <Skeleton className="h-12 w-48 rounded-full" />
           </div>
           <div className="flex gap-2">
             {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-8 w-24 rounded-full" />
+              <Skeleton key={i} className="h-10 w-24 rounded-full" />
             ))}
           </div>
         </div>
 
         <ul className="mt-7 card_grid">
-          <NewsCardSkeleton />
+          <NewsCardSkeleton count={8} />
         </ul>
       </section>
     </div>

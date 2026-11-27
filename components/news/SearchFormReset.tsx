@@ -15,7 +15,7 @@ import React from 'react'
  */
 const SearchFormReset = () => (
   <Link href="/" className="search-btn text-white" aria-label="Clear search">
-    <X className="size-5" />
+    <X className="size-5" aria-hidden="true" />
   </Link>
 )
 

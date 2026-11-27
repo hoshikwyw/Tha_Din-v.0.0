@@ -1,4 +1,4 @@
-import { formatDate } from "@/lib/utils";
+import { cn, formatCount, formatDate } from "@/lib/utils";
 import { EyeIcon } from "lucide-react";
 import ImageWithFallback from "@/components/shared/ImageWithFallback";
 import Link from "next/link";
@@ -13,37 +13,52 @@ export type NewsCardType = Omit<News, "author" | "category"> & {
   category?: Pick<Category, "_id" | "title" | "slug"> | null;
 };
 
+type NewsCardProps = {
+  post: NewsCardType;
+  /** Lead story: spans the full grid row with the image beside the text. */
+  featured?: boolean;
+  /** Load the image eagerly — set for the first card, which is above the fold. */
+  priority?: boolean;
+};
+
 /**
  * Editorial card: image, meta line, headline, excerpt, then a hairline footer
  * with author and views.
  *
- * The previous layout led with a date pill and the author's name above the
- * headline, and closed with a "Details" button duplicating links the card
- * already had. Leading with the image and headline is both the conventional
- * reading order for news and a much calmer composition.
+ * The whole card is one click target: the headline link is stretched over the
+ * card with a pseudo-element, and the category and author links sit above it.
+ * That gives a large tap area on phones without nesting links or duplicating
+ * the headline link on the image (which screen readers would announce twice).
  */
-const NewsCard = ({ post }: { post: NewsCardType }) => {
+const NewsCard = ({ post, featured = false, priority = false }: NewsCardProps) => {
   const { _createdAt, views, author, title, category, _id, image, description } =
     post;
 
   const categoryTitle = resolveCategoryTitle(category);
   const categorySlug = resolveCategorySlug(category);
   const href = `/news/${_id}`;
+  const imageSize = featured
+    ? { width: 1200, height: 750 }
+    : { width: 800, height: 500 };
 
   return (
-    <li className="news-card group">
-      <Link href={href} className="news-card_media" tabIndex={-1} aria-hidden="true">
+    <li className={cn("news-card group", featured && "news-card--featured")}>
+      <div className="news-card_media">
         <ImageWithFallback
-          src={resolveImageUrl(image, { width: 800, height: 500 })}
+          src={resolveImageUrl(image, imageSize)}
           alt=""
           className="news-card_img"
-          width={800}
-          height={500}
-          // Fluid inside a 1/2/3/4-column grid. Without `sizes` the browser
-          // assumes 100vw and pulls the largest srcset candidate.
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+          {...imageSize}
+          priority={priority}
+          // Without `sizes` the browser assumes 100vw and pulls the largest
+          // srcset candidate even for a quarter-width card.
+          sizes={
+            featured
+              ? "(max-width: 768px) 100vw, 50vw"
+              : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+          }
         />
-      </Link>
+      </div>
 
       <div className="news-card_body">
         <div className="news-card_meta">
@@ -65,26 +80,33 @@ const NewsCard = ({ post }: { post: NewsCardType }) => {
         </div>
 
         <h3 className="news-card_title">
-          <Link href={href}>{title}</Link>
+          <Link href={href} className="news-card_link">
+            {title}
+          </Link>
         </h3>
 
         {description && <p className="news-card_desc">{description}</p>}
 
         <div className="news-card_footer">
-          <Link href={`/user/${author?._id}`} className="news-card_author">
-            <ImageWithFallback
-              src={author?.image}
-              alt=""
-              width={24}
-              height={24}
-              className="rounded-full border border-border shrink-0"
-            />
-            <span className="truncate">{author?.name}</span>
-          </Link>
+          {author?._id ? (
+            <Link href={`/user/${author._id}`} className="news-card_author">
+              <ImageWithFallback
+                src={author.image}
+                alt=""
+                width={24}
+                height={24}
+                className="rounded-full border border-border shrink-0"
+              />
+              <span className="truncate">{author.name}</span>
+            </Link>
+          ) : (
+            // No author document: a link here would point at /user/undefined.
+            <span className="news-card_author">Unknown author</span>
+          )}
 
           <span className="news-card_views">
             <EyeIcon className="size-4" aria-hidden="true" />
-            {views ?? 0}
+            {formatCount(views ?? 0)}
             <span className="sr-only"> views</span>
           </span>
         </div>
@@ -93,11 +115,24 @@ const NewsCard = ({ post }: { post: NewsCardType }) => {
   );
 };
 
-export const NewsCardSkeleton = () => (
+/**
+ * Placeholder cards with the same anatomy as the real thing (image, meta,
+ * two headline lines, footer), so the grid does not reflow when data arrives.
+ */
+export const NewsCardSkeleton = ({ count = 6 }: { count?: number }) => (
   <>
-    {[0, 1, 2, 3, 4].map((index) => (
-      <li key={index}>
-        <Skeleton className="news-card_skeleton" />
+    {Array.from({ length: count }, (_, index) => (
+      <li key={index} className="news-card" aria-hidden="true">
+        <Skeleton className="w-full aspect-[16/10] rounded-none" />
+        <div className="news-card_body">
+          <Skeleton className="h-3 w-32 rounded-full" />
+          <Skeleton className="mt-4 h-5 w-full" />
+          <Skeleton className="mt-2 mb-5 h-5 w-2/3" />
+          <div className="news-card_footer">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-4 w-10" />
+          </div>
+        </div>
       </li>
     ))}
   </>

@@ -211,6 +211,27 @@
                px-4 sm:px-6 py-14 sm:py-20 lg:py-24;
     }
 
+    /* Search and category views: the reader already chose what to see, so the
+       header steps back and lets the results start higher up the page. */
+    .page-header--compact {
+        @apply py-10 sm:py-12 lg:py-14;
+    }
+
+    /* ---------- navigation ---------- */
+
+    .nav-link {
+        @apply inline-flex items-center justify-center gap-2 h-10 min-w-10
+               rounded-full sm:rounded-lg sm:px-3
+               text-sm font-medium text-black-100
+               transition-colors duration-150
+               hover:text-black hover:bg-muted;
+    }
+
+    /* Current section — weight and fill, not colour alone. */
+    .nav-link[aria-current="page"] {
+        @apply text-black font-semibold bg-muted;
+    }
+
     .tag {
         @apply eyebrow text-secondary mb-4;
     }
@@ -243,6 +264,17 @@
         @apply grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6;
     }
 
+    .empty-state {
+        @apply flex flex-col items-center text-center
+               rounded-xl border border-dashed border-input
+               px-6 py-14;
+    }
+
+    .empty-state_icon {
+        @apply grid place-items-center size-12 mb-4 rounded-full
+               bg-muted text-black-100;
+    }
+
     .no-result {
         @apply text-black-100 text-[15px] font-normal;
     }
@@ -271,6 +303,14 @@
 
     .filter-scroller::-webkit-scrollbar {
         display: none;
+    }
+
+    /* With the scrollbar hidden nothing says "there is more this way", so the
+       trailing edge fades out on narrow screens. */
+    @media (max-width: 639px) {
+        .filter-scroller {
+            mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+        }
     }
 
     .filter-chip {
@@ -357,15 +397,31 @@
     /* ---------- news card ---------- */
 
     .news-card {
-        @apply flex flex-col overflow-hidden
+        @apply relative flex flex-col overflow-hidden
                bg-white border border-border rounded-xl
                transition-[box-shadow,border-color,transform] duration-300 ease-snap
                hover:shadow-400 hover:border-black-400
                focus-within:shadow-400 focus-within:border-black-400;
     }
 
+    /* Keyboard focus on the stretched headline link rings the whole card. */
+    .news-card:has(.news-card_link:focus-visible) {
+        outline: 2px solid hsl(var(--ring));
+        outline-offset: 2px;
+    }
+
+    .news-card_link:focus-visible {
+        outline: none;
+    }
+
+    /* Stretches the headline link over the entire card. */
+    .news-card_link::after {
+        content: "";
+        @apply absolute inset-0;
+    }
+
     .news-card_media {
-        @apply block overflow-hidden bg-muted;
+        @apply relative block overflow-hidden bg-muted;
     }
 
     .news-card_img {
@@ -383,7 +439,10 @@
     }
 
     .news-card_category {
-        @apply eyebrow text-secondary transition-opacity hover:opacity-75;
+/* z-10 lifts it above the stretched headline link; the padding grows
+           the tap area without moving the text. */
+        @apply relative z-10 -my-2 py-2 eyebrow text-secondary
+               transition-opacity hover:opacity-75;
     }
 
     .news-card_date {
@@ -391,8 +450,13 @@
     }
 
     .news-card_title {
-        @apply font-bold text-black text-[19px] leading-snug tracking-tight line-clamp-2
+@apply font-bold text-black text-[19px] leading-snug tracking-tight line-clamp-2
                transition-colors;
+    }
+
+    /* Keeps the gap above the footer when a card has no excerpt. */
+    .news-card_title:has(+ .news-card_footer) {
+        @apply mb-5;
     }
 
     .news-card:hover .news-card_title {
@@ -400,16 +464,19 @@
     }
 
     .news-card_desc {
-        @apply font-normal text-[14.5px] leading-relaxed line-clamp-2 mt-2 text-black-100 break-words;
+@apply font-normal text-[14.5px] leading-relaxed line-clamp-2 mt-2 mb-5 text-black-100 break-words;
     }
 
     .news-card_footer {
+/* Auto top margin pins the footer to the bottom, so footers line up
+           across a row even when one card has no excerpt. */
         @apply flex items-center justify-between gap-3
-               mt-5 pt-4 border-t border-border;
+               mt-auto pt-4 border-t border-border;
     }
 
     .news-card_author {
-        @apply flex items-center gap-2 min-w-0 text-[13px] font-medium text-black
+@apply relative z-10 -my-2 py-2
+               flex items-center gap-2 min-w-0 text-[13px] font-medium text-black
                transition-opacity hover:opacity-75;
     }
 
@@ -417,8 +484,35 @@
         @apply flex items-center gap-1.5 shrink-0 text-[13px] font-medium text-black-100;
     }
 
-    .news-card_skeleton {
-        @apply w-full h-80 rounded-xl bg-muted;
+    /* Lead story: full row, image beside the text from `md` up. Below that
+       it is an ordinary card, which is already the right shape for a phone. */
+    .news-card--featured {
+        @apply col-span-full md:grid md:grid-cols-2;
+    }
+
+    .news-card--featured .news-card_media {
+        @apply md:min-h-[340px];
+    }
+
+    .news-card--featured .news-card_img {
+        @apply md:absolute md:inset-0 md:h-full md:aspect-auto;
+    }
+
+    .news-card--featured .news-card_body {
+        @apply md:justify-center md:p-8 lg:p-10;
+    }
+
+    .news-card--featured .news-card_title {
+        @apply md:line-clamp-3 md:leading-tight;
+        font-size: var(--fs-30);
+    }
+
+    .news-card--featured .news-card_desc {
+        @apply md:text-base md:line-clamp-3 md:mt-3 md:mb-8;
+    }
+
+    .news-card--featured .news-card_footer {
+        @apply md:mt-0;
     }
 
     /* ---------- forms ---------- */

@@ -16,3 +16,13 @@ export function formatDate(date: string) {
 export function parseServerActionResponse<T>(response: T): T {
   return JSON.parse(JSON.stringify(response))
 }
+
+const compactNumber = new Intl.NumberFormat("en-US", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+})
+
+/** 1234 -> "1.2K". Keeps view counts from widening the card footer. */
+export function formatCount(value: number) {
+  return compactNumber.format(value)
+}

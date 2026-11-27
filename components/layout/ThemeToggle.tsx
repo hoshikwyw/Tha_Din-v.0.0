@@ -50,7 +50,7 @@ const ThemeToggle = () => {
   };
 
   const baseClass =
-    "grid place-items-center size-9 shrink-0 rounded-full border border-border bg-white text-black-100 transition-colors duration-150 hover:text-black hover:border-black-400";
+    "grid place-items-center size-10 shrink-0 rounded-full border border-border bg-white text-black-100 transition-colors duration-150 hover:text-black hover:border-black-400";
 
   // Reserve the exact footprint pre-mount so the navbar does not shift.
   if (!theme) {
@@ -68,7 +68,11 @@ const ThemeToggle = () => {
       aria-pressed={isDark}
       title={isDark ? "Switch to light theme" : "Switch to dark theme"}
     >
-      {isDark ? <Sun className="size-5" /> : <Moon className="size-5" />}
+      {isDark ? (
+        <Sun className="size-5" aria-hidden="true" />
+      ) : (
+        <Moon className="size-5" aria-hidden="true" />
+      )}
     </button>
   );
 };
