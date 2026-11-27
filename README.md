@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the app. The Sanity Studio is embedded at [http://localhost:3000/studio](http://localhost:3000/studio).
+Open [http://localhost:3004](http://localhost:3004) to view the app. The Sanity Studio is embedded at [http://localhost:3004/studio](http://localhost:3004/studio).
 
 ## Environment Variables
 
@@ -55,11 +55,17 @@ app/
   (root)/         # Public routes: home, news, user profiles
   api/            # Route handlers
   studio/         # Embedded Sanity Studio
-components/       # Shared UI components
+components/
+  layout/         # Site chrome: Navbar, ThemeToggle, SignInButton, RouteProgress
+  news/           # News feature: cards, filters, search, form, view counter
+  categories/     # Category management form
+  shared/         # Cross-feature building blocks (image fallback, link pending)
+  ui/             # shadcn/ui primitives
+hooks/            # Client hooks (toast, form feedback)
 sanity/
-  schemaTypes/    # Content schemas: author, news, playlist
-  lib/            # Sanity client, queries, live helpers
-lib/              # Utilities and server actions
+  schemaTypes/    # Content schemas: author, news, category, playlist
+  lib/            # Sanity client, queries, fetchers, image/category helpers
+lib/              # Utilities, validation, auth helpers and server actions
 ```
 
 ## Content Model

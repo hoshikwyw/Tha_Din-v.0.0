@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import React from "react";
+import CategoryForm from "@/components/categories/CategoryForm";
 import { requireAdmin } from "@/lib/admin";
+import { client } from "@/sanity/lib/client";
+import { CATEGORIES_QUERY } from "@/sanity/lib/queries";
 
 // Admin-only screen: keep it out of search results entirely.
 export const metadata: Metadata = {
   title: "Manage Categories",
   robots: { index: false, follow: false },
 };
-
-import { redirect } from "next/navigation";
-import React from "react";
-import { client } from "@/sanity/lib/client";
-import { CATEGORIES_QUERY } from "@/sanity/lib/queries";
-import CategoryForm from "@/components/CategoryForm";
 
 const CategoriesPage = async () => {
   // Managing categories is admin-only; `createCategory` enforces the same gate.

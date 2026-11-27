@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { SanityLive } from "@/sanity/lib/live";
-import RouteProgress from "@/components/RouteProgress";
+import RouteProgress from "@/components/layout/RouteProgress";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
@@ -69,7 +69,7 @@ export const metadata: Metadata = {
  * never sees a flash of the light theme. It has to be inline and synchronous —
  * a deferred script or a `useEffect` would both run after first paint.
  *
- * Kept in sync with components/ThemeToggle.tsx.
+ * Kept in sync with components/layout/ThemeToggle.tsx.
  */
 const THEME_BOOT_SCRIPT = `
 (function(){

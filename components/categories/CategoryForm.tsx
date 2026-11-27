@@ -1,14 +1,14 @@
 "use client";
 
 import React, { useActionState, useState } from "react";
-import { Input } from "./ui/input";
-import { Textarea } from "./ui/textarea";
-import { Button } from "./ui/button";
-import { Spinner } from "./ui/spinner";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { Send } from "lucide-react";
 import { categorySchema } from "@/lib/validation";
 import { z } from "zod";
-import { useToast } from "@/hooks/use-toast";
+import { useFormFeedback } from "@/hooks/use-form-feedback";
 import { useRouter } from "next/navigation";
 import { createCategory, type ActionResponse } from "@/lib/actions";
 
@@ -16,7 +16,7 @@ const INITIAL_STATE: ActionResponse = { error: "", status: "INITIAL" };
 
 const CategoryForm = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const { toast } = useToast();
+  const { notifySuccess, notifyError } = useFormFeedback();
   const router = useRouter();
 
   const handleFormSubmit = async (
@@ -34,20 +34,11 @@ const CategoryForm = () => {
       const result = await createCategory(prevState, formData);
 
       if (result.status === "SUCCESS") {
-        toast({
-          title: "Success",
-          description: "Category created",
-          className: "bg-success text-success-foreground border-border",
-        });
+        notifySuccess("Category created");
         setErrors({});
         router.refresh();
       } else {
-        toast({
-          title: "Error",
-          description: result.error || "Failed to create category",
-          variant: "destructive",
-          className: "bg-destructive text-destructive-foreground border-border",
-        });
+        notifyError(result.error || "Failed to create category");
       }
 
       return result;
@@ -55,20 +46,10 @@ const CategoryForm = () => {
       if (error instanceof z.ZodError) {
         const fieldErrors = error.flatten().fieldErrors;
         setErrors(fieldErrors as unknown as Record<string, string>);
-        toast({
-          title: "Error",
-          description: "Please check your inputs",
-          variant: "destructive",
-          className: "bg-destructive text-destructive-foreground border-border",
-        });
+        notifyError("Please check your inputs");
         return { ...prevState, error: "Validation failed", status: "ERROR" };
       }
-      toast({
-        title: "Error",
-        description: "An unexpected error occurred",
-        variant: "destructive",
-        className: "bg-destructive text-destructive-foreground border-border",
-      });
+      notifyError("An unexpected error occurred");
       return {
         ...prevState,
         error: "An unexpected error occurred",

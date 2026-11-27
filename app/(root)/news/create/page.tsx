@@ -1,18 +1,17 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import React from 'react'
+import NewsForm from '@/components/news/NewsForm'
 import { requireAdmin } from '@/lib/admin'
+import { client } from '@/sanity/lib/client'
+import { CATEGORIES_QUERY } from '@/sanity/lib/queries'
 
 // Admin-only screen: keep it out of search results entirely.
 export const metadata: Metadata = {
     title: 'Create News',
     robots: { index: false, follow: false },
 }
-
-import NewsForm from '@/components/NewsForm'
-import Link from 'next/link'
-import { redirect } from 'next/navigation'
-import React from 'react'
-import { client } from '@/sanity/lib/client'
-import { CATEGORIES_QUERY } from '@/sanity/lib/queries'
 
 const CreateNewsPage = async () => {
     // Publishing is admin-only. This mirrors the gate in `createNews`; the

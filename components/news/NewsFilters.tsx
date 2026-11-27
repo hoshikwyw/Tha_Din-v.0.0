@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Clock, Flame } from "lucide-react";
 
-import LinkPending from "@/components/LinkPending";
+import LinkPending from "@/components/shared/LinkPending";
 import { cn } from "@/lib/utils";
 import {
   buildFilterHref,

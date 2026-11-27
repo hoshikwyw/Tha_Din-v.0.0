@@ -1,15 +1,12 @@
 import { formatDate } from "@/lib/utils";
 import { EyeIcon } from "lucide-react";
-import ImageWithFallback from "./ImageWithFallback";
+import ImageWithFallback from "@/components/shared/ImageWithFallback";
 import Link from "next/link";
 import React from "react";
 import { Author, Category, News } from "@/sanity/types";
-import { Skeleton } from "./ui/skeleton";
-import {
-  resolveCategorySlug,
-  resolveCategoryTitle,
-  resolveImageUrl,
-} from "@/sanity/lib/image";
+import { Skeleton } from "@/components/ui/skeleton";
+import { resolveCategorySlug, resolveCategoryTitle } from "@/sanity/lib/category";
+import { resolveImageUrl } from "@/sanity/lib/image";
 
 export type NewsCardType = Omit<News, "author" | "category"> & {
   author?: Author;

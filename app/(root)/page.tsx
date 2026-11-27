@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import NewsCard, { NewsCardType } from "@/components/NewsCard";
-import NewsFilters, { type FilterCategory } from "@/components/NewsFilters";
-import SearchForm from "@/components/SearchForm";
+import NewsCard, { NewsCardType } from "@/components/news/NewsCard";
+import NewsFilters, { type FilterCategory } from "@/components/news/NewsFilters";
+import SearchForm from "@/components/news/SearchForm";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import {
   buildFilterHref,

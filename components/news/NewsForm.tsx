@@ -1,15 +1,15 @@
 "use client"
 
 import React, { useActionState, useEffect, useState } from 'react'
-import { Input } from './ui/input'
-import { Textarea } from './ui/textarea'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import MDEditor from "@uiw/react-md-editor"
-import { Button } from './ui/button'
-import { Spinner } from './ui/spinner'
+import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
 import { Send } from 'lucide-react'
 import { newsFormSchema } from '@/lib/validation'
 import { z } from 'zod'
-import { useToast } from '@/hooks/use-toast'
+import { useFormFeedback } from '@/hooks/use-form-feedback'
 import { useRouter } from 'next/navigation'
 import { createNews, type ActionResponse } from '@/lib/actions'
 import {
@@ -18,7 +18,7 @@ import {
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from './ui/select'
+} from '@/components/ui/select'
 
 type CategoryOption = { _id: string; title: string | null }
 
@@ -29,7 +29,7 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
     const [pitch, setPitch] = useState("")
     const [imagePreview, setImagePreview] = useState<string | null>(null)
     const [category, setCategory] = useState("")
-    const { toast } = useToast()
+    const { notifySuccess, notifyError } = useFormFeedback()
     const router = useRouter()
 
     // The editor was pinned to `data-color-mode="dark"`, so it rendered as a
@@ -80,22 +80,13 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
             const result = await createNews(prevState, formData, pitch)
 
             if (result.status === "SUCCESS") {
-                toast({
-                    title: "Success",
-                    description: "Your news has been published",
-                    className: "bg-success text-success-foreground border-border",
-                })
+                notifySuccess("Your news has been published")
                 router.push(`/news/${result._id}`)
             } else {
                 // Previously only SUCCESS was handled, so a server-side
                 // rejection (not authorised, upload failed) left the form
                 // sitting there with no feedback at all.
-                toast({
-                    title: "Error",
-                    description: result.error || "Could not publish this news item",
-                    variant: "destructive",
-                    className: "bg-destructive text-destructive-foreground border-border",
-                })
+                notifyError(result.error || "Could not publish this news item")
             }
 
             return result
@@ -105,22 +96,12 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
 
                 setErrors(fieldErrors as unknown as Record<string, string>)
 
-                toast({
-                    title: "Error",
-                    description: "Please check your inputs and try again",
-                    variant: "destructive",
-                    className: "bg-destructive text-destructive-foreground border-border",
-                })
+                notifyError("Please check your inputs and try again")
 
                 return { ...prevState, error: "Validation failed", status: "ERROR" }
             }
 
-            toast({
-                title: "Error",
-                description: "An unexpected error occurred",
-                variant: "destructive",
-                className: "bg-destructive text-destructive-foreground border-border",
-            })
+            notifyError("An unexpected error occurred")
 
             return {
                 ...prevState,

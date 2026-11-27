@@ -1,4 +1,4 @@
-import { NewsCardSkeleton } from "@/components/NewsCard";
+import { NewsCardSkeleton } from "@/components/news/NewsCard";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**

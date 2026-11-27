@@ -3,7 +3,7 @@ import { getSessionWithRole } from '@/lib/admin'
 import { BadgePlus, LayoutList, LogOut } from 'lucide-react'
 import Link from 'next/link'
 import React from 'react'
-import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import SignInButton from './SignInButton'
 import ThemeToggle from './ThemeToggle'
 

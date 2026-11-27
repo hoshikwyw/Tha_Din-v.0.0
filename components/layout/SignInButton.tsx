@@ -4,7 +4,7 @@ import { Github } from "lucide-react";
 import { signIn } from "next-auth/react";
 import { useState } from "react";
 
-import { Spinner } from "./ui/spinner";
+import { Spinner } from "@/components/ui/spinner";
 
 const SignInButton = () => {
   const [isPending, setIsPending] = useState(false);

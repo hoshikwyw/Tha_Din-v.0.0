@@ -4,20 +4,17 @@ import { absoluteUrl, siteConfig } from "@/lib/site";
 import { client, contentCache } from "@/sanity/lib/client";
 import { getNewsById } from "@/sanity/lib/fetchers";
 import { PLAYLIST_BY_SLUG_QUERY } from "@/sanity/lib/queries";
-import {
-  resolveCategorySlug,
-  resolveCategoryTitle,
-  resolveImageUrl,
-} from "@/sanity/lib/image";
-import ImageWithFallback from "@/components/ImageWithFallback";
+import { resolveCategorySlug, resolveCategoryTitle } from "@/sanity/lib/category";
+import { resolveImageUrl } from "@/sanity/lib/image";
+import ImageWithFallback from "@/components/shared/ImageWithFallback";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import React, { Suspense } from "react";
 import markdownit from "markdown-it";
 import sanitizeHtml from "sanitize-html";
 import { Skeleton } from "@/components/ui/skeleton";
-import View from "@/components/View";
-import NewsCard, { NewsCardType } from "@/components/NewsCard";
+import View from "@/components/news/View";
+import NewsCard, { NewsCardType } from "@/components/news/NewsCard";
 
 const md = markdownit();
 
@@ -85,6 +82,9 @@ const NewsDetailPage = async ({
   const parsedContent = sanitizeHtml(md.render(post?.pitch || ""));
   // 16:9 to match how it renders — the old 600x600 square was being letterboxed.
   const thumbnail = resolveImageUrl(post.image, { width: 1200, height: 675 });
+  const ogImage = ogImageFor(post.image);
+  const categoryTitle = resolveCategoryTitle(post.category);
+  const categorySlug = resolveCategorySlug(post.category);
 
   // NewsArticle structured data — what makes an article eligible for Google
   // News and rich results. `dateModified` reuses `_createdAt` because the
@@ -98,7 +98,7 @@ const NewsDetailPage = async ({
     datePublished: post._createdAt,
     dateModified: post._createdAt,
     mainEntityOfPage: { "@type": "WebPage", "@id": absoluteUrl(`/news/${id}`) },
-    ...(ogImageFor(post.image) ? { image: [ogImageFor(post.image)] } : {}),
+    ...(ogImage ? { image: [ogImage] } : {}),
     ...(post.author?.name
       ? {
           author: {
@@ -116,9 +116,7 @@ const NewsDetailPage = async ({
         url: absoluteUrl("/logo.png"),
       },
     },
-    ...(resolveCategoryTitle(post.category)
-      ? { articleSection: resolveCategoryTitle(post.category) }
-      : {}),
+    ...(categoryTitle ? { articleSection: categoryTitle } : {}),
   };
 
   return (
@@ -132,16 +130,16 @@ const NewsDetailPage = async ({
         }}
       />
       <section className="pink_container">
-        {resolveCategoryTitle(post.category) &&
-          (resolveCategorySlug(post.category) ? (
+        {categoryTitle &&
+          (categorySlug ? (
             <Link
-              href={`/?category=${encodeURIComponent(resolveCategorySlug(post.category)!)}`}
+              href={`/?category=${encodeURIComponent(categorySlug)}`}
               className="tag hover:opacity-75 transition-opacity"
             >
-              {resolveCategoryTitle(post.category)}
+              {categoryTitle}
             </Link>
           ) : (
-            <p className="tag">{resolveCategoryTitle(post.category)}</p>
+            <p className="tag">{categoryTitle}</p>
           ))}
         <h1 className="heading">{post.title}</h1>
         <p className="sub-heading">{post.description}</p>
