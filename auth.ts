@@ -33,7 +33,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             id: githubId,
             name: user?.name ?? profile?.name ?? "Anonymous",
             username: (profile?.login as string) ?? "",
-            email: user?.email ?? "",
+            // The email is deliberately not stored. Author documents live in
+            // the Sanity dataset, which is readable with just the public
+            // project id, and nothing reads it back — the admin check uses the
+            // session email (see lib/admin.ts).
             image: user?.image ?? "",
             bio: (profile?.bio as string) ?? "",
           });

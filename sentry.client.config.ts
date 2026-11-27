@@ -12,8 +12,10 @@ Sentry.init({
     Sentry.replayIntegration(),
   ],
 
-  // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
-  tracesSampleRate: 1,
+  // Performance traces: every request while developing, one in ten in
+  // production. It was 1 everywhere, which sends a trace for every single page
+  // view and burns through the Sentry quota. Errors are still always reported.
+  tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1,
 
   // Define how likely Replay events are sampled.
   // This sets the sample rate to be 10%. You may want this to be 100% while
