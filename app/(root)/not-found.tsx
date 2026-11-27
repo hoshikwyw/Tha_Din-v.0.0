@@ -7,14 +7,14 @@ import { Button } from "@/components/ui/button";
  */
 export default function NotFound() {
   return (
-    <section className="pink_container">
+    <section className="page-header">
       <p className="tag">404</p>
       <h1 className="heading">This page doesn&apos;t exist</h1>
       <p className="sub-heading !max-w-xl">
         The story you&apos;re looking for may have been moved or removed.
       </p>
 
-      <Button asChild className="news-card_btn mt-8">
+      <Button asChild className="mt-8">
         <Link href="/">Browse all news</Link>
       </Button>
     </section>

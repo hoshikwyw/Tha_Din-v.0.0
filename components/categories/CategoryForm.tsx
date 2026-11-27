@@ -67,35 +67,34 @@ const CategoryForm = () => {
   return (
     <form action={formAction} className="grid gap-4">
       <div>
-        <label htmlFor="category-title" className="news-form_label">
+        <label htmlFor="category-title" className="form-label">
           Title
         </label>
         <Input
           id="category-title"
           name="title"
-          className="news-form_input"
           required
           placeholder="e.g. Technology"
         />
-        {errors.title && <p className="news-form_error">{errors.title}</p>}
+        {errors.title && <p className="form-error">{errors.title}</p>}
       </div>
       <div>
-        <label htmlFor="category-description" className="news-form_label">
+        <label htmlFor="category-description" className="form-label">
           Description (optional)
         </label>
         <Textarea
           id="category-description"
           name="description"
-          className="news-form_textarea"
           placeholder="Short description of this category"
         />
         {errors.description && (
-          <p className="news-form_error">{errors.description}</p>
+          <p className="form-error">{errors.description}</p>
         )}
       </div>
       <Button
         type="submit"
-        className="news-form_btn"
+        size="lg"
+                className="w-full"
         disabled={isPending}
         aria-busy={isPending}
       >
@@ -107,7 +106,7 @@ const CategoryForm = () => {
         ) : (
           <>
             Add category
-            <Send className="size-4" />
+            <Send aria-hidden="true" />
           </>
         )}
       </Button>

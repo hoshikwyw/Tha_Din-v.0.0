@@ -26,7 +26,7 @@ const CreateNewsPage = async () => {
 
   return (
     <>
-        <section className="pink_container">
+        <section className="page-header">
             <h1 className="heading">Create Your News</h1>
         </section>
         {categories.length === 0 && (

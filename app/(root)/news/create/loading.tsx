@@ -5,7 +5,7 @@ export default function Loading() {
     <div role="status" aria-live="polite">
       <span className="sr-only">Loading form…</span>
 
-      <section className="pink_container">
+      <section className="page-header">
         <Skeleton className="h-10 sm:h-14 w-80 max-w-full" />
       </section>
 

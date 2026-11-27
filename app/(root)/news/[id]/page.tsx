@@ -129,7 +129,7 @@ const NewsDetailPage = async ({
           __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <section className="pink_container">
+      <section className="page-header">
         {categoryTitle &&
           (categorySlug ? (
             <Link

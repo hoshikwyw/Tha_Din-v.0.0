@@ -50,7 +50,10 @@
         --surface-100: 0 0% 100%;
 
         --border: 20 6% 89%;           /* hairline */
-        --input: 20 6% 86%;
+        /* Form-control boundaries must reach 3:1 against the surface (WCAG
+           1.4.11). The old 86% hairline measured 1.38:1 — fine for a divider,
+           too faint to locate an empty input. */
+        --input: 30 5% 55%;
         --ring: 28 90% 40%;
 
         --card: 0 0% 100%;
@@ -91,7 +94,7 @@
         --surface-100: 228 8% 11%;
 
         --border: 228 7% 19%;
-        --input: 228 7% 22%;
+        --input: 228 7% 44%;
         --ring: 38 92% 58%;
 
         --card: 228 8% 11%;
@@ -103,7 +106,8 @@
         --destructive: 0 62% 52%;
         --destructive-foreground: 0 0% 100%;
         --success: 152 40% 45%;
-        --success-foreground: 0 0% 100%;
+        /* White on this lighter green was 3.19:1; dark text clears 4.5:1. */
+        --success-foreground: 240 6% 7%;
 
         --hero-fg: 30 5% 66%;
 
@@ -115,6 +119,9 @@
     html {
         /* Stop iOS Safari inflating text when the device is rotated. */
         -webkit-text-size-adjust: 100%;
+        /* Anchor jumps and keyboard focus must not land underneath the sticky
+           navbar (WCAG 2.2 "focus not obscured"). */
+        scroll-padding-top: 5rem;
     }
 
     body {
@@ -125,6 +132,11 @@
     :focus-visible {
         outline: 2px solid hsl(var(--ring));
         outline-offset: 2px;
+    }
+
+    /* Removes the double-tap-to-zoom delay on touch devices. */
+    a, button, input, select, textarea, summary, label {
+        touch-action: manipulation;
     }
 
     /* Long unbroken strings (URLs, pasted headlines) must not force the page
@@ -148,17 +160,7 @@
 @layer utilities {
     /* ---------- type scale ---------- */
 
-    .text-30-extrabold {
-        @apply font-bold text-black tracking-tight;
-        font-size: var(--fs-30);
-    }
-
     .text-30-bold {
-        @apply font-bold text-black tracking-tight;
-        font-size: var(--fs-30);
-    }
-
-    .text-30-semibold {
         @apply font-bold text-black tracking-tight;
         font-size: var(--fs-30);
     }
@@ -173,15 +175,6 @@
         font-size: var(--fs-24);
     }
 
-    .text-20-medium {
-        @apply font-semibold text-black;
-        font-size: var(--fs-20);
-    }
-
-    .text-16-medium {
-        @apply font-medium text-[15px] text-black;
-    }
-
     .text-14-normal {
         @apply font-normal text-sm text-black-100 leading-relaxed;
     }
@@ -189,12 +182,24 @@
     /* Small-caps meta label — the recurring editorial device for category,
        date and section markers. */
     .eyebrow {
-        @apply text-[11px] font-semibold uppercase tracking-[0.14em];
+        /* 12px is the floor for legible text; this was 11px. */
+        @apply text-xs font-semibold uppercase tracking-[0.14em];
+    }
+
+    /* ---------- accessibility ---------- */
+
+    /* First focusable element on every page: lets keyboard and screen-reader
+       users jump past the navbar. Invisible until focused. */
+    .skip-link {
+        @apply fixed left-4 top-3 z-[300] -translate-y-20 rounded-lg
+               bg-black text-white px-4 py-2.5 text-sm font-semibold
+               transition-transform duration-150
+               focus-visible:translate-y-0;
     }
 
     /* ---------- page header ---------- */
 
-    .pink_container {
+    .page-header {
         /*
          * Was a 530px saturated orange block with a stripe pattern behind an
          * inverted black heading slab. Now a quiet header on the page
@@ -271,7 +276,7 @@
     .filter-chip {
         @apply inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap
                rounded-full border border-border bg-white text-black-100
-               px-3.5 py-1.5 text-[13px] font-medium
+               min-h-10 px-4 text-[13px] font-medium
                transition-colors duration-150
                hover:text-black hover:border-black-400;
     }
@@ -322,16 +327,20 @@
 
     .search-form {
         @apply max-w-xl w-full mt-8
-               bg-white border border-border rounded-full
+               bg-white border border-input rounded-full
                px-2 py-2 pl-5
                flex flex-row items-center gap-3
                text-[15px] shadow-100
                transition-shadow duration-200;
     }
 
-    .search-form:focus-within {
+    /* The input's own outline is suppressed, so the whole pill takes the
+       focus ring instead — a 1px border colour change alone was too subtle. */
+    .search-form:has(.search-input:focus-visible) {
         @apply shadow-300;
         border-color: hsl(var(--ring));
+        outline: 2px solid hsl(var(--ring));
+        outline-offset: 2px;
     }
 
     .search-input {
@@ -340,7 +349,7 @@
     }
 
     .search-btn {
-        @apply size-9 shrink-0 rounded-full bg-black text-white
+        @apply size-10 shrink-0 rounded-full bg-black text-white
                flex justify-center items-center
                transition-opacity duration-150 hover:opacity-85 !important;
     }
@@ -408,13 +417,6 @@
         @apply flex items-center gap-1.5 shrink-0 text-[13px] font-medium text-black-100;
     }
 
-    .news-card_btn {
-        @apply inline-flex items-center justify-center gap-2 rounded-lg
-               bg-black text-white border border-black
-               px-4 py-2.5 text-sm font-semibold
-               transition-opacity duration-150 hover:opacity-85 !important;
-    }
-
     .news-card_skeleton {
         @apply w-full h-80 rounded-xl bg-muted;
     }
@@ -425,78 +427,28 @@
         @apply max-w-2xl mx-auto my-12 space-y-7 px-4 sm:px-6;
     }
 
-    .news-form_label {
+    .form-label {
         @apply block eyebrow text-black mb-2;
     }
 
-    .news-form_input {
-        /* Font size stays at 16px: iOS Safari auto-zooms the page when an
-           input smaller than that receives focus. */
-        @apply w-full border border-input bg-white text-black
-               px-4 py-3 text-[16px] font-normal rounded-lg
-               placeholder:text-black-400
-               transition-shadow focus-visible:ring-2 focus-visible:ring-ring/40 !important;
-    }
-
-    .news-form_textarea {
-        @apply w-full border border-input bg-white text-black
-               px-4 py-3 text-[16px] font-normal rounded-lg min-h-[120px]
-               placeholder:text-black-400
-               transition-shadow focus-visible:ring-2 focus-visible:ring-ring/40 !important;
-    }
-
-    /* Radix sets its own styles on the trigger, so these stay explicit —
-       but the values are tokens, not frozen hex. */
-    .news-form_select-trigger {
-        display: flex !important;
-        width: 100% !important;
-        height: auto !important;
-        border: 1px solid hsl(var(--input)) !important;
-        padding: 0.75rem 1rem !important;
-        font-size: 16px !important;
-        color: hsl(var(--ink)) !important;
-        font-weight: 400 !important;
-        border-radius: var(--radius) !important;
-        background-color: hsl(var(--surface)) !important;
-        cursor: pointer !important;
-        box-shadow: none !important;
-    }
-
-    .news-form_select-trigger:focus,
-    .news-form_select-trigger:focus-visible {
-        outline: none !important;
-        box-shadow: 0 0 0 2px hsl(var(--ring) / 0.4) !important;
-    }
-
-    .news-form_select-trigger > span {
-        font-size: inherit !important;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .news-form_select-trigger[data-placeholder] {
-        color: hsl(var(--ink-400)) !important;
-    }
-
-    .news-form_file {
-        display: block !important;
-        width: 100% !important;
-        border: 1px dashed hsl(var(--input)) !important;
-        padding: 1rem !important;
-        font-size: 14px !important;
-        color: hsl(var(--ink-100)) !important;
-        border-radius: var(--radius) !important;
-        background-color: hsl(var(--surface)) !important;
-        cursor: pointer !important;
+    .form-file {
+        display: block;
+        width: 100%;
+        border: 1px dashed hsl(var(--input));
+        padding: 1rem;
+        font-size: 14px;
+        color: hsl(var(--ink-100));
+        border-radius: var(--radius);
+        background-color: hsl(var(--surface));
+        cursor: pointer;
         transition: border-color 0.15s ease;
     }
 
-    .news-form_file:hover {
-        border-color: hsl(var(--ring)) !important;
+    .form-file:hover {
+        border-color: hsl(var(--ring));
     }
 
-    .news-form_file::file-selector-button {
+    .form-file::file-selector-button {
         margin-right: 0.875rem;
         padding: 0.5rem 0.875rem;
         border-radius: calc(var(--radius) - 4px);
@@ -509,11 +461,11 @@
         transition: background-color 0.15s ease;
     }
 
-    .news-form_file::file-selector-button:hover {
+    .form-file::file-selector-button:hover {
         background-color: hsl(var(--accent));
     }
 
-    .news-form_image-preview {
+    .form-image-preview {
         margin-top: 1rem;
         border-radius: var(--radius);
         border: 1px solid hsl(var(--border));
@@ -524,17 +476,8 @@
         object-fit: cover;
     }
 
-    .news-form_error {
-        @apply text-destructive font-medium mt-2 text-[13px];
-    }
-
-    .news-form_btn {
-        @apply inline-flex items-center justify-center gap-2
-               bg-black text-white border border-black rounded-lg
-               px-5 py-3.5 w-full font-semibold text-[15px]
-               transition-opacity duration-150
-               hover:opacity-85
-               disabled:opacity-50 disabled:cursor-not-allowed !important;
+    .form-error {
+        @apply flex items-start gap-1.5 text-destructive font-medium mt-2 text-[13px];
     }
 
     /* ---------- view counter ---------- */

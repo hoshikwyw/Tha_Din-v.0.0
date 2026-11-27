@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as Sentry from "@sentry/nextjs";
 import { RefreshCw, WifiOff } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
 /**
@@ -53,7 +54,7 @@ export default function Error({
   const retry = () => startTransition(() => reset());
 
   return (
-    <section className="pink_container">
+    <section className="page-header">
       {isOffline ? (
         <>
           <p className="tag inline-flex items-center gap-2">
@@ -79,12 +80,11 @@ export default function Error({
       )}
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <button
+        <Button
           type="button"
           onClick={retry}
           disabled={isPending}
           aria-busy={isPending}
-          className="news-card_btn"
         >
           {isPending ? (
             <>
@@ -97,14 +97,11 @@ export default function Error({
               Try again
             </>
           )}
-        </button>
+        </Button>
 
-        <Link
-          href="/"
-          className="inline-flex items-center justify-center rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-semibold text-black transition-colors hover:border-black-400"
-        >
-          Back to home
-        </Link>
+        <Button asChild variant="outline">
+          <Link href="/">Back to home</Link>
+        </Button>
       </div>
 
       {error.digest && (

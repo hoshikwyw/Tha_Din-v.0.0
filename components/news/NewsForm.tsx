@@ -119,42 +119,40 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
         <form action={formAction} className='news-form'>
             {/* NEWS TITLE INPUT AREA  */}
             <div>
-                <label htmlFor="title" className='news-form_label'>
+                <label htmlFor="title" className='form-label'>
                     Title
                 </label>
                 <Input
                     id='title'
                     name='title'
-                    className='news-form_input'
                     required
                     placeholder='News title'
                 />
-                {errors.title && <p className='news-form_error'>{errors.title}</p>}
+                {errors.title && <p className='form-error'>{errors.title}</p>}
             </div>
 
             {/* NEWS DESCRIPTION INPUT AREA */}
             <div>
-                <label htmlFor="description" className='news-form_label'>
+                <label htmlFor="description" className='form-label'>
                     Description
                 </label>
                 <Textarea
                     id='description'
                     name='description'
-                    className='news-form_textarea'
                     required
                     placeholder='Short summary of this story'
                 />
-                {errors.description && <p className='news-form_error'>{errors.description}</p>}
+                {errors.description && <p className='form-error'>{errors.description}</p>}
             </div>
 
             {/* NEWS CATEGORY DROPDOWN */}
             <div>
-                <label htmlFor="category" className='news-form_label'>
+                <label htmlFor="category" className='form-label'>
                     Category
                 </label>
                 <input type="hidden" name="category" value={category} />
                 <Select value={category} onValueChange={setCategory}>
-                    <SelectTrigger className='news-form_select-trigger' aria-label="Category">
+                    <SelectTrigger aria-label="Category">
                         <SelectValue
                             placeholder={categories.length === 0
                                 ? "No categories yet — create one first"
@@ -169,12 +167,12 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
                         ))}
                     </SelectContent>
                 </Select>
-                {errors.category && <p className='news-form_error'>{errors.category}</p>}
+                {errors.category && <p className='form-error'>{errors.category}</p>}
             </div>
 
             {/* NEWS IMAGE UPLOAD */}
             <div>
-                <label htmlFor="image" className='news-form_label'>
+                <label htmlFor="image" className='form-label'>
                     Image
                 </label>
                 <input
@@ -182,7 +180,7 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
                     name='image'
                     type='file'
                     accept='image/jpeg,image/png,image/gif,image/webp'
-                    className='news-form_file'
+                    className='form-file'
                     required
                     onChange={handleImageChange}
                 />
@@ -191,15 +189,15 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
                     <img
                         src={imagePreview}
                         alt='Selected image preview'
-                        className='news-form_image-preview'
+                        className='form-image-preview'
                     />
                 )}
-                {errors.image && <p className='news-form_error'>{errors.image}</p>}
+                {errors.image && <p className='form-error'>{errors.image}</p>}
             </div>
 
             {/* NEWS BODY INPUT AREA — the Sanity field is still named `pitch` */}
             <div data-color-mode={colorMode}>
-                <label htmlFor="pitch" className='news-form_label'>
+                <label htmlFor="pitch" className='form-label'>
                     Details
                 </label>
                 <MDEditor
@@ -216,7 +214,7 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
                         disallowedElements: ["style"],
                     }}
                 />
-                {errors.pitch && <p className='news-form_error'>{errors.pitch}</p>}
+                {errors.pitch && <p className='form-error'>{errors.pitch}</p>}
             </div>
 
             {/* FORM SUBMIT BUTTON  */}
@@ -224,7 +222,8 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
                 the only cue is the visual spinner. */}
             <Button
                 type='submit'
-                className='news-form_btn'
+                size="lg"
+                className='w-full'
                 disabled={isPending}
                 aria-busy={isPending}
             >
@@ -236,7 +235,7 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
                 ) : (
                     <>
                         Submit your news
-                        <Send className='size-4' />
+                        <Send aria-hidden="true" />
                     </>
                 )}
             </Button>

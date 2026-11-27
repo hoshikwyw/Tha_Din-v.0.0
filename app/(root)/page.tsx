@@ -107,7 +107,7 @@ export default async function Home({
 
   return (
     <>
-      <section className="pink_container">
+      <section className="page-header">
         <h1 className="heading">
           Curated News Highlights: Stories that Spark Curiosity and Innovation
         </h1>
@@ -123,7 +123,7 @@ export default async function Home({
       </section>
 
       <section className="section_container">
-        <p className="text-30-semibold">{heading}</p>
+        <h2 className="text-30-bold">{heading}</h2>
 
         <NewsFilters
           categories={categories ?? []}

@@ -4,10 +4,19 @@ import React from "react";
 
 export default function Layout({children} : Readonly<{children: React.ReactNode}>) {
     return (
-        <main className="font-work-sans">
+        // The navbar used to sit *inside* <main>, so "skip to main content"
+        // had nowhere meaningful to land and the landmark included the site
+        // chrome. <main> now wraps only the page itself.
+        <div className="font-work-sans">
+            <a href="#main-content" className="skip-link">
+                Skip to main content
+            </a>
             <Navbar />
-            {children}
+            {/* tabIndex -1 lets the skip link move focus here, not just scroll. */}
+            <main id="main-content" tabIndex={-1} className="outline-none">
+                {children}
+            </main>
             <Toaster />
-        </main>
-)
+        </div>
+    )
 }

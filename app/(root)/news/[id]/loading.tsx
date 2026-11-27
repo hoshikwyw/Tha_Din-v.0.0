@@ -10,7 +10,7 @@ export default function Loading() {
     <div role="status" aria-live="polite">
       <span className="sr-only">Loading article…</span>
 
-      <section className="pink_container">
+      <section className="page-header">
         <Skeleton className="h-3 w-24 rounded-full" />
         <Skeleton className="mt-5 h-10 sm:h-14 w-full max-w-3xl" />
         <Skeleton className="mt-3 h-10 sm:h-14 w-3/4 max-w-2xl" />

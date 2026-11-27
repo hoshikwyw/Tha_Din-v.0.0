@@ -29,10 +29,12 @@ const Navbar = async () => {
                        bg-white/80 supports-[backdrop-filter]:backdrop-blur-md
                        border-b border-border">
       <nav className="max-w-7xl mx-auto flex justify-between items-center gap-3">
-        <Link href="/" className="shrink-0 group">
-          <h1 className="text-xl sm:text-2xl font-bold text-black transition-colors group-hover:text-secondary">
+        {/* A span, not an <h1>: the wordmark repeats on every page, and each
+            page already has its own <h1>. Two per page breaks the outline. */}
+        <Link href="/" className="shrink-0 group" aria-label="Tha Din — home">
+          <span className="text-xl sm:text-2xl font-bold text-black transition-colors group-hover:text-secondary">
             Tha Din
-          </h1>
+          </span>
         </Link>
 
         <div className="flex items-center gap-3 sm:gap-5 text-black">

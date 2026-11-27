@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 /**
  * Root 404, for URLs that match no route at all.
@@ -20,9 +21,9 @@ export default function NotFound() {
           The link may be out of date, or the story may have been moved.
         </p>
 
-        <Link href="/" className="news-card_btn mt-8">
-          Browse all news
-        </Link>
+        <Button asChild className="mt-8">
+          <Link href="/">Browse all news</Link>
+        </Button>
       </div>
     </main>
   );

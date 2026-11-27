@@ -25,7 +25,7 @@ const CategoriesPage = async () => {
 
   return (
     <>
-      <section className="pink_container">
+      <section className="page-header">
         <h1 className="heading">Manage Categories</h1>
       </section>
       <section className="section_container">
