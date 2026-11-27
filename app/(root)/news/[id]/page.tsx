@@ -8,15 +8,25 @@ import { resolveCategorySlug, resolveCategoryTitle } from "@/sanity/lib/category
 import { resolveImageUrl } from "@/sanity/lib/image";
 import ImageWithFallback from "@/components/shared/ImageWithFallback";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import React, { Suspense } from "react";
 import markdownit from "markdown-it";
 import sanitizeHtml from "sanitize-html";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import View from "@/components/news/View";
 import NewsCard, { NewsCardType } from "@/components/news/NewsCard";
 
 const md = markdownit();
+
+/** Average adult reading speed for on-screen prose. */
+const WORDS_PER_MINUTE = 200;
+
+const readingMinutes = (text: string) => {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
+};
 
 /** 1200x630 is the aspect ratio Facebook, X and LinkedIn all crop to. */
 const ogImageFor = (image: unknown) =>
@@ -85,6 +95,7 @@ const NewsDetailPage = async ({
   const ogImage = ogImageFor(post.image);
   const categoryTitle = resolveCategoryTitle(post.category);
   const categorySlug = resolveCategorySlug(post.category);
+  const minutes = readingMinutes(post.pitch || "");
 
   // NewsArticle structured data — what makes an article eligible for Google
   // News and rich results. `dateModified` reuses `_createdAt` because the
@@ -130,6 +141,13 @@ const NewsDetailPage = async ({
         }}
       />
       <section className="page-header">
+        {/* A way back that does not depend on the browser's back button —
+            readers often arrive here directly from a shared link. */}
+        <Link href="/" className="back-link">
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          All news
+        </Link>
+
         {categoryTitle &&
           (categorySlug ? (
             <Link
@@ -142,31 +160,44 @@ const NewsDetailPage = async ({
             <p className="tag">{categoryTitle}</p>
           ))}
         <h1 className="heading">{post.title}</h1>
-        <p className="sub-heading">{post.description}</p>
+        {post.description && <p className="sub-heading">{post.description}</p>}
 
-        {/* Byline moved into the header, where a reader looks for it. */}
-        <div className="mt-8 flex items-center gap-3">
-          <Link
-            href={`/user/${post.author?._id}`}
-            className="flex gap-2.5 items-center min-w-0 transition-opacity hover:opacity-75"
-          >
-            <ImageWithFallback
-              src={post.author?.image}
-              alt=""
-              width={36}
-              height={36}
-              className="rounded-full border border-border shrink-0"
-            />
-            <span className="text-[15px] font-semibold text-black truncate">
-              {post.author?.name}
+        <div className="article-byline">
+          {post.author?._id ? (
+            <Link
+              href={`/user/${post.author._id}`}
+              className="flex gap-2.5 items-center min-w-0 transition-opacity hover:opacity-75"
+            >
+              <ImageWithFallback
+                src={post.author.image}
+                alt=""
+                width={36}
+                height={36}
+                className="rounded-full border border-border shrink-0"
+              />
+              <span className="text-[15px] font-semibold text-black truncate">
+                {post.author.name}
+              </span>
+            </Link>
+          ) : (
+            <span className="text-[15px] font-semibold text-black">
+              Unknown author
             </span>
-          </Link>
-          <span className="text-black-100" aria-hidden="true">
-            &middot;
-          </span>
-          <time dateTime={post._createdAt} className="text-[15px] text-black-100">
-            {formatDate(post?._createdAt)}
-          </time>
+          )}
+
+          <ul className="article-meta">
+            <li>
+              <time dateTime={post._createdAt}>
+                {formatDate(post._createdAt)}
+              </time>
+            </li>
+            <li>{minutes} min read</li>
+            <li>
+              <Suspense fallback={<Skeleton className="h-4 w-16" />}>
+                <View id={id} />
+              </Suspense>
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -175,7 +206,9 @@ const NewsDetailPage = async ({
           <div className="max-w-4xl mx-auto overflow-hidden rounded-xl border border-border bg-muted">
             <ImageWithFallback
               src={thumbnail}
-              alt={post.title ?? "News thumbnail"}
+              // Decorative here: the headline directly above already names
+              // the story, so repeating it as alt text is read out twice.
+              alt=""
               width={1200}
               height={675}
               className="w-full aspect-[16/9] object-cover"
@@ -185,37 +218,61 @@ const NewsDetailPage = async ({
           </div>
         )}
 
+        {/* max-w-2xl at 18px is roughly 65-70 characters a line — the
+            comfortable range for long-form reading. */}
         <div className="mt-10 max-w-2xl mx-auto">
           {parsedContent ? (
             <article
               className="prose prose-lg dark:prose-invert font-work-sans break-words
                          prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-black
-                         prose-a:text-secondary prose-a:font-medium
+                         prose-p:leading-[1.75]
+                         prose-a:text-secondary prose-a:font-medium prose-a:underline-offset-4
                          prose-img:rounded-lg prose-img:border prose-img:border-border
-                         !text-black-100 prose-strong:text-black"
+                         prose-blockquote:border-secondary prose-blockquote:text-black
+                         !text-black/85 prose-strong:text-black"
               dangerouslySetInnerHTML={{ __html: parsedContent }}
             />
           ) : (
             <p className="no-result">No details provided</p>
           )}
+
+          {post.author?._id && (
+            <aside className="author-card" aria-label="About the author">
+              <ImageWithFallback
+                src={post.author.image}
+                alt=""
+                width={48}
+                height={48}
+                className="rounded-full border border-border shrink-0"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="eyebrow text-black-100">Written by</p>
+                <p className="mt-0.5 font-bold text-black truncate">
+                  {post.author.name}
+                </p>
+              </div>
+              <Button asChild variant="outline" size="sm" className="shrink-0">
+                <Link href={`/user/${post.author._id}`}>All stories</Link>
+              </Button>
+            </aside>
+          )}
         </div>
 
-        <hr className="divider" />
-
+        {/* The divider belongs to the section it introduces; it used to render
+            even with nothing underneath it. */}
         {suggestPosts.length > 0 && (
-          <div className="max-w-5xl mx-auto">
-            <h2 className="text-26-semibold">More stories</h2>
-            <ul className="mt-7 card_grid-sm">
-              {suggestPosts.map((suggested: NewsCardType) => (
-                <NewsCard key={suggested._id} post={suggested} />
-              ))}
-            </ul>
-          </div>
+          <>
+            <hr className="divider" />
+            <div className="max-w-5xl mx-auto">
+              <h2 className="text-26-semibold">More stories</h2>
+              <ul className="mt-7 card_grid-sm">
+                {suggestPosts.map((suggested: NewsCardType) => (
+                  <NewsCard key={suggested._id} post={suggested} />
+                ))}
+              </ul>
+            </div>
+          </>
         )}
-
-        <Suspense fallback={<Skeleton className="view_skeleton" />}>
-          <View id={id} />
-        </Suspense>
       </section>
     </div>
   );

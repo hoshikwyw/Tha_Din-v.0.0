@@ -1,10 +1,19 @@
 import React from 'react'
-import Ping from './Ping'
+import { Eye } from 'lucide-react'
+import { formatCount } from '@/lib/utils'
 import { client } from '@/sanity/lib/client'
 import { NEWS_VIEWS_QUERY } from '@/sanity/lib/queries'
 import { writeClient } from '@/sanity/lib/write-client'
 import { after } from 'next/server'
 
+/**
+ * View count, rendered inline in the article byline.
+ *
+ * It used to be a pill fixed to the bottom-right corner with a permanently
+ * pulsing dot. That covered body text on phones, sat on top of the footer, and
+ * animated forever for no informational reason — a number in the byline, next
+ * to the date, is where a reader expects it.
+ */
 const View = async ({ id }: { id: string }) => {
     // View counts must never be served from cache, or every reader sees the
     // same stale number and the increment below compounds the staleness.
@@ -31,14 +40,10 @@ const View = async ({ id }: { id: string }) => {
     })
 
     return (
-        <div className='view-container'>
-            <div className="absolute -top-2 -right-2">
-                <Ping />
-            </div>
-            <p className="view-text">
-                <span className="font-black">Views : {totalViews}</span>
-            </p>
-        </div>
+        <span className="inline-flex items-center gap-1.5">
+            <Eye className="size-4" aria-hidden="true" />
+            {formatCount(totalViews)} {totalViews === 1 ? 'view' : 'views'}
+        </span>
     )
 }
 

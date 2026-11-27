@@ -11,15 +11,16 @@ export default function Loading() {
       <span className="sr-only">Loading article…</span>
 
       <section className="page-header">
+        <Skeleton className="h-4 w-20 mb-7" />
         <Skeleton className="h-3 w-24 rounded-full" />
         <Skeleton className="mt-5 h-10 sm:h-14 w-full max-w-3xl" />
         <Skeleton className="mt-3 h-10 sm:h-14 w-3/4 max-w-2xl" />
         <Skeleton className="mt-6 h-5 w-full max-w-xl" />
 
-        <div className="mt-8 flex items-center gap-3">
+        <div className="article-byline">
           <Skeleton className="size-9 rounded-full" />
           <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-4 w-56 max-w-full" />
         </div>
       </section>
 

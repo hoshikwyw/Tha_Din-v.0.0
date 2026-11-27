@@ -341,8 +341,9 @@
     .profile_card {
         /* The skewed black pseudo-element slabs behind the name are gone —
            they were the single most cluttered element in the old design. */
-        @apply w-full lg:w-72 shrink-0 p-6 flex flex-col items-center text-center
-               bg-white border border-border rounded-2xl shadow-100 h-fit;
+@apply w-full lg:w-72 shrink-0 p-6 flex flex-col items-center text-center
+               bg-white border border-border rounded-2xl shadow-100 h-fit
+               lg:sticky lg:top-24;
     }
 
     .profile_title {
@@ -355,12 +356,38 @@
 
     /* ---------- article ---------- */
 
-    .divider {
-        @apply border-0 border-t border-border max-w-4xl my-12 mx-auto;
+    .back-link {
+        @apply inline-flex items-center gap-1.5 h-10 mb-3
+               text-sm font-medium text-black-100
+               transition-colors duration-150 hover:text-black;
     }
 
-    .view_skeleton {
-        @apply bg-muted h-9 w-24 rounded-full fixed bottom-4 right-4;
+    .article-byline {
+        @apply mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2;
+    }
+
+    .article-meta {
+        @apply flex flex-wrap items-center justify-center gap-x-2 gap-y-1
+               text-sm text-black-100;
+    }
+
+    .article-meta > li {
+        @apply inline-flex items-center gap-2;
+    }
+
+    /* Separator dots are generated, so they are never read out and never
+       left dangling at the start of a wrapped line's first item. */
+    .article-meta > li + li::before {
+        content: "\00b7";
+    }
+
+    .author-card {
+        @apply mt-12 flex items-center gap-4 p-5
+               bg-white border border-border rounded-xl;
+    }
+
+    .divider {
+        @apply border-0 border-t border-border max-w-4xl my-12 mx-auto;
     }
 
     /* ---------- search ---------- */
@@ -574,16 +601,6 @@
         @apply flex items-start gap-1.5 text-destructive font-medium mt-2 text-[13px];
     }
 
-    /* ---------- view counter ---------- */
-
-    .view-container {
-        @apply flex justify-end items-center fixed bottom-4 right-4 z-10;
-    }
-
-    .view-text {
-        @apply text-[13px] font-medium bg-white text-black-100
-               px-3 py-1.5 rounded-full border border-border shadow-200;
-    }
 
     /* ---------- loading ---------- */
 
