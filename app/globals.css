@@ -321,8 +321,11 @@
                hover:text-black hover:border-black-400;
     }
 
-    /* Inside the segmented sort control the chips are borderless. */
-    .filter-group .filter-chip {
+    /* Inside the segmented sort control the chips are borderless. The active
+       chip is excluded: this two-class selector outranks .filter-chip--active,
+       so it was wiping the active chip's background and leaving white text on
+       a white pill — the selected sort option looked like an empty gap. */
+    .filter-group .filter-chip:not(.filter-chip--active) {
         @apply border-transparent bg-transparent;
     }
 
