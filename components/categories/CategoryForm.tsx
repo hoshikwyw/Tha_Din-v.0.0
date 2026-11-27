@@ -1,21 +1,31 @@
 "use client";
 
-import React, { useActionState, useState } from "react";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
-import { Send } from "lucide-react";
-import { categorySchema } from "@/lib/validation";
-import { z } from "zod";
-import { useFormFeedback } from "@/hooks/use-form-feedback";
+import React, { startTransition, useActionState, useState } from "react";
+import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { z } from "zod";
+import FormField, { fieldA11y } from "@/components/shared/FormField";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
+import { useFormFeedback } from "@/hooks/use-form-feedback";
 import { createCategory, type ActionResponse } from "@/lib/actions";
+import {
+  CATEGORY_DESCRIPTION_MAX,
+  CATEGORY_TITLE_MAX,
+  categorySchema,
+  firstFieldErrors,
+} from "@/lib/validation";
 
 const INITIAL_STATE: ActionResponse = { error: "", status: "INITIAL" };
 
+const DESCRIPTION_HINT = "A short line explaining what belongs in this category.";
+
 const CategoryForm = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
   const { notifySuccess, notifyError } = useFormFeedback();
   const router = useRouter();
 
@@ -24,18 +34,22 @@ const CategoryForm = () => {
     formData: FormData,
   ): Promise<ActionResponse> => {
     try {
-      const values = {
-        title: formData.get("title") as string,
+      await categorySchema.parseAsync({
+        title: formData.get("title"),
         description: (formData.get("description") as string) || undefined,
-      };
+      });
 
-      await categorySchema.parseAsync(values);
+      setErrors({});
 
       const result = await createCategory(prevState, formData);
 
       if (result.status === "SUCCESS") {
         notifySuccess("Category created");
-        setErrors({});
+        // Clear for the next entry and put the cursor back in the first
+        // field — adding several categories in a row is the common case.
+        setTitle("");
+        setDescription("");
+        document.getElementById("category-title")?.focus();
         router.refresh();
       } else {
         notifyError(result.error || "Failed to create category");
@@ -44,9 +58,14 @@ const CategoryForm = () => {
       return result;
     } catch (error) {
       if (error instanceof z.ZodError) {
-        const fieldErrors = error.flatten().fieldErrors;
-        setErrors(fieldErrors as unknown as Record<string, string>);
-        notifyError("Please check your inputs");
+        const fieldErrors = firstFieldErrors(error);
+        setErrors(fieldErrors);
+        requestAnimationFrame(() =>
+          document
+            .getElementById(fieldErrors.title ? "category-title" : "category-description")
+            ?.focus(),
+        );
+        notifyError("Please fix the highlighted fields and try again");
         return { ...prevState, error: "Validation failed", status: "ERROR" };
       }
       notifyError("An unexpected error occurred");
@@ -64,37 +83,60 @@ const CategoryForm = () => {
     INITIAL_STATE,
   );
 
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  };
+
   return (
-    <form action={formAction} className="grid gap-4">
-      <div>
-        <label htmlFor="category-title" className="form-label">
-          Title
-        </label>
+    <form onSubmit={handleSubmit} noValidate className="grid gap-6">
+      <FormField
+        id="category-title"
+        label="Title"
+        error={errors.title}
+        count={{ value: title.length, max: CATEGORY_TITLE_MAX }}
+      >
         <Input
           id="category-title"
           name="title"
           required
+          maxLength={CATEGORY_TITLE_MAX}
+          value={title}
+          onChange={(e) => {
+            setTitle(e.target.value);
+            setErrors((current) => ({ ...current, title: "" }));
+          }}
           placeholder="e.g. Technology"
+          {...fieldA11y("category-title", errors.title)}
         />
-        {errors.title && <p className="form-error">{errors.title}</p>}
-      </div>
-      <div>
-        <label htmlFor="category-description" className="form-label">
-          Description (optional)
-        </label>
+      </FormField>
+
+      <FormField
+        id="category-description"
+        label="Description"
+        optional
+        hint={DESCRIPTION_HINT}
+        error={errors.description}
+        count={{ value: description.length, max: CATEGORY_DESCRIPTION_MAX }}
+      >
         <Textarea
           id="category-description"
           name="description"
-          placeholder="Short description of this category"
+          maxLength={CATEGORY_DESCRIPTION_MAX}
+          value={description}
+          onChange={(e) => {
+            setDescription(e.target.value);
+            setErrors((current) => ({ ...current, description: "" }));
+          }}
+          {...fieldA11y("category-description", errors.description, DESCRIPTION_HINT)}
         />
-        {errors.description && (
-          <p className="form-error">{errors.description}</p>
-        )}
-      </div>
+      </FormField>
+
       <Button
         type="submit"
         size="lg"
-                className="w-full"
+        className="w-full"
         disabled={isPending}
         aria-busy={isPending}
       >
@@ -105,8 +147,8 @@ const CategoryForm = () => {
           </>
         ) : (
           <>
+            <Plus aria-hidden="true" />
             Add category
-            <Send aria-hidden="true" />
           </>
         )}
       </Button>

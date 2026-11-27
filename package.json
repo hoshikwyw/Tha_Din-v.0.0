@@ -12,6 +12,9 @@
     "typegen": "sanity schema extract --path=./sanity/extract.json && sanity typegen generate"
   },
   "packageManager": "npm@10.5.2",
+  "engines": {
+    "node": "26.x"
+  },
   "overrides": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

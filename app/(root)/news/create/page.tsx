@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import React from 'react'
 import NewsForm from '@/components/news/NewsForm'
+import { Button } from '@/components/ui/button'
 import { requireAdmin } from '@/lib/admin'
 import { client } from '@/sanity/lib/client'
 import { CATEGORIES_QUERY } from '@/sanity/lib/queries'
@@ -26,17 +27,25 @@ const CreateNewsPage = async () => {
 
   return (
     <>
-        <section className="page-header">
-            <h1 className="heading">Create Your News</h1>
+        <section className="page-header page-header--compact">
+            <p className="tag">Admin</p>
+            <h1 className="heading">Write a story</h1>
+            <p className="sub-heading">
+                It is published as soon as you submit, so give it a final read first.
+            </p>
         </section>
         {categories.length === 0 && (
-            <p className="max-w-3xl mx-auto mt-6 px-4 sm:px-6 text-center">
-                No categories exist yet.{" "}
-                <Link href="/categories" className="underline font-semibold">
-                    Create one first
-                </Link>
-                .
-            </p>
+            // A story cannot be saved without a category, so say so before
+            // the form rather than after a failed submit.
+            <div className="form-notice" role="status">
+                <p>
+                    <strong className="font-semibold text-black">No categories exist yet.</strong>{" "}
+                    Every story needs one.
+                </p>
+                <Button asChild variant="outline" size="sm" className="shrink-0">
+                    <Link href="/categories">Create a category</Link>
+                </Button>
+            </div>
         )}
         <NewsForm categories={categories} />
     </>

@@ -5,16 +5,16 @@ export default function Loading() {
     <div role="status" aria-live="polite">
       <span className="sr-only">Loading categories…</span>
 
-      <section className="page-header">
+      <section className="page-header page-header--compact">
         <Skeleton className="h-10 sm:h-14 w-72 max-w-full" />
       </section>
 
       <section className="section_container">
-        <div className="max-w-3xl mx-auto grid gap-10">
+        <div className="max-w-5xl mx-auto grid gap-10 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-14">
           <div>
             <Skeleton className="h-6 w-40" />
             <div className="mt-4 grid gap-4">
-              <Skeleton className="h-11 w-full rounded-lg" />
+              <Skeleton className="h-12 w-full rounded-lg" />
               <Skeleton className="h-28 w-full rounded-lg" />
               <Skeleton className="h-12 w-full rounded-lg" />
             </div>
