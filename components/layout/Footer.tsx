@@ -14,7 +14,7 @@ const FOOTER_LINKS = [
  */
 const Footer = () => (
   <footer className="mt-auto border-t border-border bg-white">
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
       <div className="max-w-sm">
         <p className="text-lg font-bold tracking-tight text-black">
           {siteConfig.name}
@@ -25,7 +25,7 @@ const Footer = () => (
       </div>
 
       <nav aria-label="Footer">
-        <ul className="flex flex-wrap gap-x-2">
+        <ul className="-ml-3 flex flex-wrap gap-x-2 sm:ml-0">
           {FOOTER_LINKS.map((link) => (
             <li key={link.href}>
               <Link href={link.href} className="nav-link !px-3">
@@ -38,7 +38,7 @@ const Footer = () => (
     </div>
 
     <div className="border-t border-border">
-      <p className="max-w-7xl mx-auto px-4 sm:px-6 py-5 text-[13px] text-black-100">
+      <p className="max-w-6xl mx-auto px-4 sm:px-6 py-5 text-[13px] text-black-100">
         &copy; {new Date().getFullYear()} {siteConfig.name}
       </p>
     </div>

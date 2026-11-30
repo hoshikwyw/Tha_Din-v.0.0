@@ -38,7 +38,7 @@ const CategoriesPage = async () => {
       <section className="section_container">
         {/* Side by side from `lg` up, so a new category appears in the list
             next to the form instead of below the fold. */}
-        <div className="max-w-5xl mx-auto grid gap-10 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-14">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-14">
           <div>
             <h2 className="text-26-semibold mb-5">Add a category</h2>
             <CategoryForm />

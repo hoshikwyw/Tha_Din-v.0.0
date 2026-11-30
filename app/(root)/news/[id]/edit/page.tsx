@@ -33,7 +33,7 @@ const EditNewsPage = async ({ params }: { params: Promise<{ id: string }> }) => 
 
     return (
         <>
-            <section className="page-header page-header--compact">
+            <section className="page-header page-header--compact page-header--narrow">
                 <p className="tag">Admin</p>
                 <h1 className="heading">Edit story</h1>
                 <p className="sub-heading">

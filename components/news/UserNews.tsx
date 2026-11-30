@@ -78,7 +78,7 @@ const UserNews = async ({ id, page = 1, isOwner = false, canCreate = false }: Us
 
     return (
         <>
-            <ul className="card_grid-sm">
+            <ul className="card_grid">
                 {items.map((post: NewsCardType) => (
                     <NewsCard key={post._id} post={post} />
                 ))}

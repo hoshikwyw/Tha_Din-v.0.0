@@ -30,7 +30,10 @@ export const resolveImageUrl = (
       let b = builder.image(source as SanityImageSource);
       if (opts?.width) b = b.width(opts.width);
       if (opts?.height) b = b.height(opts.height);
-      return b.url();
+      // Let Sanity pick the format (WebP/AVIF where the browser supports it).
+      // Story covers are often multi-megabyte PNG screenshots; served as PNG
+      // they were slow enough to time out the image optimiser on first load.
+      return b.auto("format").url();
     } catch {
       return null;
     }

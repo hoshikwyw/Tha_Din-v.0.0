@@ -27,7 +27,7 @@ const CreateNewsPage = async () => {
 
   return (
     <>
-        <section className="page-header page-header--compact">
+        <section className="page-header page-header--compact page-header--narrow">
             <p className="tag">Admin</p>
             <h1 className="heading">Write a story</h1>
             <p className="sub-heading">

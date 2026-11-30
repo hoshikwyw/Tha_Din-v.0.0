@@ -143,11 +143,11 @@ export const NewsCardSkeleton = ({ count = 6 }: { count?: number }) => (
   <>
     {Array.from({ length: count }, (_, index) => (
       <li key={index} className="news-card" aria-hidden="true">
-        <Skeleton className="w-full aspect-[16/10] rounded-none" />
+        <div className="news-card_media news-card_media--skeleton skeleton" />
         <div className="news-card_body">
-          <Skeleton className="h-3 w-32 rounded-full" />
-          <Skeleton className="mt-4 h-5 w-full" />
-          <Skeleton className="mt-2 mb-5 h-5 w-2/3" />
+          <Skeleton className="h-3 w-32 max-w-full rounded-full" />
+          <Skeleton className="mt-3 sm:mt-4 h-5 w-full" />
+          <Skeleton className="mt-2 mb-3 sm:mb-5 h-5 w-2/3" />
           <div className="news-card_footer">
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-4 w-10" />

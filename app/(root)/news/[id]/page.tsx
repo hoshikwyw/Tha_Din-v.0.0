@@ -175,76 +175,78 @@ const NewsDetailPage = async ({
           __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <section className="page-header">
-        {/* A way back that does not depend on the browser's back button —
-            readers often arrive here directly from a shared link. */}
-        <Link href="/" className="back-link">
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          All news
-        </Link>
+      {/* One reading column: headline, picture, text and author box all
+          share the same edges. */}
+      <article className="article">
+        <header>
+          {/* A way back that does not depend on the browser's back button —
+              readers often arrive here directly from a shared link. */}
+          <Link href="/" className="back-link">
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            All news
+          </Link>
 
-        {categoryTitle &&
-          (categorySlug ? (
-            <Link
-              href={`/?category=${encodeURIComponent(categorySlug)}`}
-              className="tag hover:opacity-75 transition-opacity"
-            >
-              {categoryTitle}
-            </Link>
-          ) : (
-            <p className="tag">{categoryTitle}</p>
-          ))}
-        <h1 className="heading">{post.title}</h1>
-        {post.description && <p className="sub-heading">{post.description}</p>}
+          {categoryTitle &&
+            (categorySlug ? (
+              <Link
+                href={`/?category=${encodeURIComponent(categorySlug)}`}
+                className="tag block w-fit hover:opacity-75 transition-opacity"
+              >
+                {categoryTitle}
+              </Link>
+            ) : (
+              <p className="tag">{categoryTitle}</p>
+            ))}
+          <h1 className="heading">{post.title}</h1>
+          {post.description && <p className="sub-heading">{post.description}</p>}
 
-        <div className="article-byline">
-          {post.author?._id ? (
-            <Link
-              href={`/user/${post.author._id}`}
-              className="flex gap-2.5 items-center min-w-0 transition-opacity hover:opacity-75"
-            >
-              <ImageWithFallback
-                src={post.author.image}
-                alt=""
-                width={36}
-                height={36}
-                className="rounded-full border border-border shrink-0"
-              />
-              <span className="text-[15px] font-semibold text-black truncate">
-                {post.author.name}
+          <div className="article-byline">
+            {post.author?._id ? (
+              <Link
+                href={`/user/${post.author._id}`}
+                className="flex gap-2.5 items-center min-w-0 transition-opacity hover:opacity-75"
+              >
+                <ImageWithFallback
+                  src={post.author.image}
+                  alt=""
+                  width={36}
+                  height={36}
+                  className="rounded-full border border-border shrink-0"
+                />
+                <span className="text-[15px] font-semibold text-black truncate">
+                  {post.author.name}
+                </span>
+              </Link>
+            ) : (
+              <span className="text-[15px] font-semibold text-black">
+                Unknown author
               </span>
-            </Link>
-          ) : (
-            <span className="text-[15px] font-semibold text-black">
-              Unknown author
-            </span>
-          )}
+            )}
 
-          <ul className="article-meta">
-            <li>
-              <time dateTime={post._createdAt}>
-                {formatDate(post._createdAt)}
-              </time>
-            </li>
-            <li>{minutes} min read</li>
-            <li>
-              <Suspense fallback={<Skeleton className="h-4 w-16" />}>
-                <View id={id} />
-              </Suspense>
-            </li>
-          </ul>
-        </div>
+            <ul className="article-meta">
+              <li>
+                <time dateTime={post._createdAt}>
+                  {formatDate(post._createdAt)}
+                </time>
+              </li>
+              <li>{minutes} min read</li>
+              <li>
+                <Suspense fallback={<Skeleton className="h-4 w-16" />}>
+                  <View id={id} />
+                </Suspense>
+              </li>
+            </ul>
+          </div>
 
-        {/* Streams in separately: checking the session must not hold up the
-            article for the readers who are not admins, which is nearly all. */}
-        <Suspense fallback={null}>
-          <StoryAdminActions id={id} title={post.title ?? "This story"} />
-        </Suspense>
-      </section>
+          {/* Streams in separately: checking the session must not hold up the
+              article for the readers who are not admins, which is nearly all. */}
+          <Suspense fallback={null}>
+            <StoryAdminActions id={id} title={post.title ?? "This story"} />
+          </Suspense>
+        </header>
 
-      <section className="section_container">
         {thumbnail && (
-          <div className="max-w-4xl mx-auto overflow-hidden rounded-xl border border-border bg-muted">
+          <div className="article-hero">
             <ImageWithFallback
               src={thumbnail}
               // Decorative here: the headline directly above already names
@@ -253,18 +255,16 @@ const NewsDetailPage = async ({
               width={1200}
               height={675}
               className="w-full aspect-[16/9] object-cover"
-              sizes="(max-width: 896px) 100vw, 896px"
+              sizes="(max-width: 704px) 100vw, 704px"
               priority
             />
           </div>
         )}
 
-        {/* max-w-2xl at 18px is roughly 65-70 characters a line — the
-            comfortable range for long-form reading. */}
-        <div className="mt-10 max-w-2xl mx-auto">
+        <div className="article-body">
           {parsedContent ? (
-            <article
-              className="prose prose-lg dark:prose-invert font-work-sans break-words
+            <div
+              className="prose sm:prose-lg max-w-none dark:prose-invert font-work-sans break-words
                          prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-black
                          prose-p:leading-[1.75]
                          prose-a:text-secondary prose-a:font-medium prose-a:underline-offset-4
@@ -276,45 +276,45 @@ const NewsDetailPage = async ({
           ) : (
             <p className="no-result">No details provided</p>
           )}
-
-          {post.author?._id && (
-            <aside className="author-card" aria-label="About the author">
-              <ImageWithFallback
-                src={post.author.image}
-                alt=""
-                width={48}
-                height={48}
-                className="rounded-full border border-border shrink-0"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="eyebrow text-black-100">Written by</p>
-                <p className="mt-0.5 font-bold text-black truncate">
-                  {post.author.name}
-                </p>
-              </div>
-              <Button asChild variant="outline" size="sm" className="shrink-0">
-                <Link href={`/user/${post.author._id}`}>All stories</Link>
-              </Button>
-            </aside>
-          )}
         </div>
 
-        {/* The divider belongs to the section it introduces; it used to render
-            even with nothing underneath it. */}
-        {suggestPosts.length > 0 && (
-          <>
-            <hr className="divider" />
-            <div className="max-w-5xl mx-auto">
-              <h2 className="text-26-semibold">More stories</h2>
-              <ul className="mt-7 card_grid-sm">
-                {suggestPosts.map((suggested: NewsCardType) => (
-                  <NewsCard key={suggested._id} post={suggested} />
-                ))}
-              </ul>
+        {post.author?._id && (
+          <aside className="author-card" aria-label="About the author">
+            <ImageWithFallback
+              src={post.author.image}
+              alt=""
+              width={48}
+              height={48}
+              className="rounded-full border border-border shrink-0"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="eyebrow text-black-100">Written by</p>
+              <p className="mt-0.5 font-bold text-black truncate">
+                {post.author.name}
+              </p>
             </div>
-          </>
+            <Button asChild variant="outline" size="sm" className="shrink-0">
+              <Link href={`/user/${post.author._id}`}>All stories</Link>
+            </Button>
+          </aside>
         )}
-      </section>
+      </article>
+
+      {/* Wider than the reading column: this is a grid of cards, not prose. */}
+      {suggestPosts.length > 0 && (
+        <div className="more-stories">
+          <section className="section_container" aria-labelledby="more-stories-heading">
+            <h2 id="more-stories-heading" className="text-26-semibold">
+              More stories
+            </h2>
+            <ul className="mt-6 card_grid">
+              {suggestPosts.map((suggested: NewsCardType) => (
+                <NewsCard key={suggested._id} post={suggested} />
+              ))}
+            </ul>
+          </section>
+        </div>
+      )}
     </div>
   );
 };

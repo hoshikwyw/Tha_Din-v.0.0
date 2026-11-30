@@ -24,7 +24,7 @@ const Navbar = async () => {
                        border-b border-border">
       <nav
         aria-label="Main"
-        className="max-w-7xl mx-auto h-16 px-4 sm:px-6 flex justify-between items-center gap-3"
+        className="max-w-6xl mx-auto h-14 sm:h-16 px-4 sm:px-6 flex justify-between items-center gap-3"
       >
         {/* A span, not an <h1>: the wordmark repeats on every page, and each
             page already has its own <h1>. Two per page breaks the outline. */}

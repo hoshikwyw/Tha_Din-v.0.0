@@ -22,7 +22,15 @@
         --fs-26: clamp(1.25rem, 1.125rem + 0.625vw, 1.625rem);        /* 20 -> 26 */
         --fs-24: clamp(1.1875rem, 1.0833rem + 0.5208vw, 1.5rem);      /* 19 -> 24 */
         --fs-20: clamp(1.0625rem, 1rem + 0.3125vw, 1.25rem);          /* 17 -> 20 */
-        --fs-heading: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);            /* 32 -> 56 */
+        --fs-heading: clamp(1.75rem, 1.4167rem + 1.6667vw, 2.75rem);  /* 28 -> 44 */
+
+        /*
+         * One content column for the whole site. Every page lines its content
+         * up on the same left edge: the navbar, page headers, lists and footer
+         * all share --page-w, with --gutter as the side padding.
+         */
+        --page-w: 72rem;
+        --gutter: 1rem;
         --fs-subheading: clamp(1rem, 0.9583rem + 0.2083vw, 1.125rem); /* 16 -> 18 */
 
         /*
@@ -116,6 +124,12 @@
         color-scheme: dark;
     }
 
+    @media (min-width: 640px) {
+        :root {
+            --gutter: 1.5rem;
+        }
+    }
+
     html {
         /* Stop iOS Safari inflating text when the device is rotated. */
         -webkit-text-size-adjust: 100%;
@@ -170,15 +184,6 @@
         font-size: var(--fs-26);
     }
 
-    .text-24-black {
-        @apply font-bold text-black tracking-tight;
-        font-size: var(--fs-24);
-    }
-
-    .text-14-normal {
-        @apply font-normal text-sm text-black-100 leading-relaxed;
-    }
-
     /* Small-caps meta label — the recurring editorial device for category,
        date and section markers. */
     .eyebrow {
@@ -201,20 +206,43 @@
 
     .page-header {
         /*
-         * Was a 530px saturated orange block with a stripe pattern behind an
-         * inverted black heading slab. Now a quiet header on the page
-         * background, separated by a single hairline — the whitespace does the
-         * work instead of colour.
+         * A left-aligned header that starts on the same edge as the content
+         * below it. It used to be a tall centred block above a left-aligned
+         * list, so the eye had to jump sideways between the two.
+         *
+         * The padding formula keeps the text inside the shared content column
+         * while the hairline underneath still runs the full width of the page.
          */
-        @apply w-full bg-background border-b border-border
-               flex flex-col items-center justify-center text-center
-               px-4 sm:px-6 py-14 sm:py-20 lg:py-24;
+        @apply w-full bg-background border-b border-border py-8 sm:py-12 text-left;
+        padding-inline: max(var(--gutter), calc((100% - var(--page-w)) / 2 + var(--gutter)));
     }
 
-    /* Search and category views: the reader already chose what to see, so the
-       header steps back and lets the results start higher up the page. */
+    /* Search, category and admin views: a shorter header. */
     .page-header--compact {
-        @apply py-10 sm:py-12 lg:py-14;
+        @apply py-6 sm:py-9;
+    }
+
+    /* Form pages: the header lines up with the narrower form column. */
+    .page-header--narrow {
+        --page-w: 42rem;
+    }
+
+    /* Home header: title on the left, search on the right from `lg` up. */
+    .masthead {
+        @apply flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-12;
+    }
+
+    .masthead .search-form {
+        @apply lg:w-96 lg:shrink-0;
+    }
+
+    /* Profile header: avatar beside the name at every width. */
+    .profile-head {
+        @apply flex items-center gap-4 sm:gap-6;
+    }
+
+    .list-head {
+        @apply flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1;
     }
 
     /* ---------- navigation ---------- */
@@ -233,35 +261,33 @@
     }
 
     .tag {
-        @apply eyebrow text-secondary mb-4;
+        @apply eyebrow text-secondary mb-2.5;
     }
 
     .heading {
         /* No uppercase, no inverted slab. Tight tracking and a heavy weight
            carry the emphasis instead. */
-        @apply font-work-sans font-extrabold text-black max-w-4xl text-balance;
+        @apply font-work-sans font-extrabold text-black max-w-3xl text-balance;
         font-size: var(--fs-heading);
-        line-height: 1.08;
+        line-height: 1.1;
         letter-spacing: -0.03em;
     }
 
     .sub-heading {
-        @apply font-normal text-hero-fg max-w-2xl mt-5 text-pretty;
+        @apply font-normal text-hero-fg max-w-2xl mt-3 text-pretty;
         font-size: var(--fs-subheading);
-        line-height: 1.65;
+        line-height: 1.6;
     }
 
     .section_container {
-        @apply px-4 sm:px-6 py-10 sm:py-14 max-w-7xl mx-auto;
+        @apply w-full px-4 sm:px-6 py-8 sm:py-12 max-w-6xl mx-auto;
     }
 
+    /* Three columns at most: at four, cards got too narrow for a headline
+       and a lone story looked lost in the row. Tight gaps on phones, where
+       the cards are compact rows rather than tall tiles. */
     .card_grid {
-        @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4
-               gap-5 sm:gap-6;
-    }
-
-    .card_grid-sm {
-        @apply grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6;
+        @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6;
     }
 
     .empty-state {
@@ -281,22 +307,24 @@
 
     /* ---------- filters ---------- */
 
+    /* Categories on the left, sort on the right; stacked on a phone. */
     .filter-bar {
-        @apply mt-6 flex flex-col gap-4;
+        @apply mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6;
     }
 
     .filter-count {
-        @apply eyebrow !text-black-100;
+        @apply text-sm font-medium text-black-100;
     }
 
     .filter-group {
-        @apply flex items-center gap-1 p-1 rounded-full border border-border bg-white;
+        @apply flex shrink-0 items-center gap-1 self-start p-1 rounded-full
+               border border-border bg-white sm:ml-auto sm:self-auto;
     }
 
     /* Category chips scroll horizontally rather than wrapping into a tall
        stack that pushes articles off the fold. */
     .filter-scroller {
-        @apply flex items-center gap-2 overflow-x-auto pb-1
+        @apply flex min-w-0 items-center gap-2 overflow-x-auto py-1
                -mx-4 px-4 sm:-mx-1 sm:px-1
                [scrollbar-width:none] [-ms-overflow-style:none];
     }
@@ -321,6 +349,11 @@
                hover:text-black hover:border-black-400;
     }
 
+    /* The sort control is a compact segmented switch. */
+    .filter-group .filter-chip {
+        @apply min-h-9 px-3.5;
+    }
+
     /* Inside the segmented sort control the chips are borderless. The active
        chip is excluded: this two-class selector outranks .filter-chip--active,
        so it was wiping the active chip's background and leaving white text on
@@ -337,7 +370,7 @@
     /* ---------- story admin + confirm dialog ---------- */
 
     .story-admin {
-        @apply mt-6 flex flex-wrap items-center justify-center gap-2;
+        @apply mt-5 flex flex-wrap items-center gap-2;
     }
 
     .category-row {
@@ -404,41 +437,36 @@
 
     /* ---------- profile ---------- */
 
-    .profile_container {
-        @apply w-full pb-14 pt-10 sm:pt-14 px-4 sm:px-6 max-w-7xl mx-auto
-               lg:flex-row flex-col flex gap-10 lg:gap-14;
-    }
-
-    .profile_card {
-        /* The skewed black pseudo-element slabs behind the name are gone —
-           they were the single most cluttered element in the old design. */
-@apply w-full lg:w-72 shrink-0 p-6 flex flex-col items-center text-center
-               bg-white border border-border rounded-2xl shadow-100 h-fit
-               lg:sticky lg:top-24;
-    }
-
-    .profile_title {
-        @apply mt-4 mb-1;
-    }
-
     .profile_image {
-        @apply rounded-full object-cover border border-border;
+        @apply shrink-0 rounded-full object-cover border border-border;
     }
 
     /* ---------- article ---------- */
 
+    /*
+     * One reading column. The headline, picture, text and author box all share
+     * its edges. Before, the header was centred across the page, the picture
+     * was one width and the text another, so nothing lined up.
+     *
+     * 44rem at 18px is roughly 70 characters a line.
+     */
+    .article {
+        @apply mx-auto w-full max-w-[44rem] px-4 sm:px-6 pt-5 sm:pt-10 pb-12 sm:pb-16;
+    }
+
     .back-link {
-        @apply inline-flex items-center gap-1.5 h-10 mb-3
+        @apply inline-flex items-center gap-1.5 h-10 mb-4 -ml-1 px-1
                text-sm font-medium text-black-100
                transition-colors duration-150 hover:text-black;
     }
 
     .article-byline {
-        @apply mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2;
+        @apply mt-6 pt-5 border-t border-border
+               flex flex-wrap items-center justify-between gap-x-6 gap-y-3;
     }
 
     .article-meta {
-        @apply flex flex-wrap items-center justify-center gap-x-2 gap-y-1
+        @apply flex flex-wrap items-center gap-x-2 gap-y-1
                text-sm text-black-100;
     }
 
@@ -452,19 +480,30 @@
         content: "\00b7";
     }
 
+    /* Edge to edge on a phone, where side margins would only shrink the
+       picture; a rounded frame inside the column from `sm` up. */
+    .article-hero {
+        @apply mt-7 sm:mt-9 -mx-4 overflow-hidden bg-muted
+               sm:mx-0 sm:rounded-xl sm:border sm:border-border;
+    }
+
+    .article-body {
+        @apply mt-7 sm:mt-10;
+    }
+
     .author-card {
-        @apply mt-12 flex items-center gap-4 p-5
+        @apply mt-10 sm:mt-12 flex items-center gap-4 p-4 sm:p-5
                bg-white border border-border rounded-xl;
     }
 
-    .divider {
-        @apply border-0 border-t border-border max-w-4xl my-12 mx-auto;
+    .more-stories {
+        @apply border-t border-border;
     }
 
     /* ---------- search ---------- */
 
     .search-form {
-        @apply max-w-xl w-full mt-8
+        @apply w-full max-w-xl
                bg-white border border-input rounded-full
                px-2 py-2 pl-5
                flex flex-row items-center gap-3
@@ -494,8 +533,15 @@
 
     /* ---------- news card ---------- */
 
+    /*
+     * One card, two shapes.
+     *  - Phone: a compact row, thumbnail on the left. A list of rows shows
+     *    four or five stories per screen; tall tiles showed barely one.
+     *  - `sm` and up: a tile, picture on top.
+     * The lead story (--featured, further down) is a tile at every width.
+     */
     .news-card {
-        @apply relative flex flex-col overflow-hidden
+        @apply relative flex flex-row sm:flex-col overflow-hidden
                bg-white border border-border rounded-xl
                transition-[box-shadow,border-color,transform] duration-300 ease-snap
                hover:shadow-400 hover:border-black-400
@@ -519,21 +565,25 @@
     }
 
     .news-card_media {
-        @apply relative block overflow-hidden bg-muted;
+        @apply relative block overflow-hidden bg-muted
+               w-[7.25rem] shrink-0 sm:w-auto sm:shrink;
     }
 
+    /* In the phone row the picture fills its box at whatever height the text
+       makes the row; in a tile it keeps a fixed shape. */
     .news-card_img {
-        @apply w-full aspect-[16/10] object-cover
+        @apply absolute inset-0 h-full w-full object-cover
+               sm:static sm:h-auto sm:aspect-[16/10]
                transition-transform duration-500 ease-snap
                group-hover:scale-[1.04];
     }
 
     .news-card_body {
-        @apply flex flex-1 flex-col p-5;
+        @apply flex min-w-0 flex-1 flex-col p-3.5 sm:p-5;
     }
 
     .news-card_meta {
-        @apply flex items-center gap-2 mb-3 text-black-100;
+        @apply flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-1.5 sm:mb-3 text-black-100;
     }
 
     .news-card_category {
@@ -548,13 +598,13 @@
     }
 
     .news-card_title {
-@apply font-bold text-black text-[19px] leading-snug tracking-tight line-clamp-2
-               transition-colors;
+        @apply font-bold text-black text-base sm:text-[19px] leading-snug tracking-tight
+               line-clamp-3 sm:line-clamp-2 transition-colors;
     }
 
     /* Keeps the gap above the footer when a card has no excerpt. */
     .news-card_title:has(+ .news-card_footer) {
-        @apply mb-5;
+        @apply mb-2.5 sm:mb-5;
     }
 
     .news-card:hover .news-card_title {
@@ -562,14 +612,25 @@
     }
 
     .news-card_desc {
-@apply font-normal text-[14.5px] leading-relaxed line-clamp-2 mt-2 mb-5 text-black-100 break-words;
+        @apply font-normal text-[14.5px] leading-relaxed line-clamp-2 mt-2 mb-5 text-black-100 break-words;
+    }
+
+    /* The phone row has no room for an excerpt; the headline carries it. */
+    @media (max-width: 639px) {
+        .news-card:not(.news-card--featured) .news-card_desc {
+            display: none;
+        }
+
+        .news-card:not(.news-card--featured) .news-card_title {
+            @apply mb-2.5;
+        }
     }
 
     .news-card_footer {
-/* Auto top margin pins the footer to the bottom, so footers line up
+        /* Auto top margin pins the footer to the bottom, so footers line up
            across a row even when one card has no excerpt. */
-        @apply flex items-center justify-between gap-3
-               mt-auto pt-4 border-t border-border;
+        @apply flex items-center justify-between gap-3 mt-auto
+               sm:pt-4 sm:border-t sm:border-border;
     }
 
     .news-card_author {
@@ -585,23 +646,28 @@
     /* Lead story: full row, image beside the text from `md` up. Below that
        it is an ordinary card, which is already the right shape for a phone. */
     .news-card--featured {
-        @apply col-span-full md:grid md:grid-cols-2;
+        @apply col-span-full flex-col md:grid md:grid-cols-2;
     }
 
     .news-card--featured .news-card_media {
-        @apply md:min-h-[340px];
+        @apply w-auto shrink md:min-h-[380px];
     }
 
     .news-card--featured .news-card_img {
-        @apply md:absolute md:inset-0 md:h-full md:aspect-auto;
+        @apply static h-auto aspect-[16/10]
+               md:absolute md:inset-0 md:h-full md:aspect-auto;
     }
 
     .news-card--featured .news-card_body {
-        @apply md:justify-center md:p-8 lg:p-10;
+        @apply p-5 md:justify-center md:p-8 lg:p-10;
+    }
+
+    .news-card--featured .news-card_meta {
+        @apply mb-3;
     }
 
     .news-card--featured .news-card_title {
-        @apply md:line-clamp-3 md:leading-tight;
+        @apply line-clamp-3 leading-tight;
         font-size: var(--fs-30);
     }
 
@@ -610,7 +676,12 @@
     }
 
     .news-card--featured .news-card_footer {
-        @apply md:mt-0;
+        @apply pt-4 border-t border-border md:mt-0;
+    }
+
+    /* Placeholder picture area for the loading cards. */
+    .news-card_media--skeleton {
+        @apply min-h-[6.5rem] sm:min-h-0 sm:aspect-[16/10];
     }
 
     /* ---------- forms ---------- */

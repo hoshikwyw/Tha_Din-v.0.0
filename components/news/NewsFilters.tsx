@@ -24,6 +24,9 @@ const SORT_ICONS: Record<SortValue, typeof Clock> = {
 /**
  * Filter bar for the news list.
  *
+ * Categories on the left, the sort switch on the right; on a phone they
+ * stack, categories first, because that is the choice readers make most.
+ *
  * Deliberately a server component built from plain links: the filters are URL
  * state, so they need no client JS, stay shareable and bookmarkable, and work
  * before hydration.
@@ -31,47 +34,14 @@ const SORT_ICONS: Record<SortValue, typeof Clock> = {
 const NewsFilters = ({
   categories,
   active,
-  total,
 }: {
   categories: FilterCategory[];
   active: ActiveFilters;
-  total: number;
 }) => {
   const selectable = categories.filter((category) => category.slug?.current);
 
   return (
     <div className="filter-bar">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="filter-count">
-          {total} {total === 1 ? "story" : "stories"}
-        </p>
-
-        <div
-          className="filter-group"
-          role="group"
-          aria-label="Sort stories"
-        >
-          {SORT_OPTIONS.map((option) => {
-            const Icon = SORT_ICONS[option.value];
-            const isActive = active.sort === option.value;
-
-            return (
-              <Link
-                key={option.value}
-                href={buildFilterHref(active, { sort: option.value })}
-                scroll={false}
-                aria-current={isActive ? "true" : undefined}
-                className={cn("filter-chip", isActive && "filter-chip--active")}
-              >
-                <Icon className="size-4 shrink-0" aria-hidden="true" />
-                {option.label}
-                <LinkPending />
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
       {selectable.length > 0 && (
         <nav aria-label="Filter by category" className="filter-scroller">
           <Link
@@ -109,6 +79,31 @@ const NewsFilters = ({
           })}
         </nav>
       )}
+
+      <div
+        className="filter-group"
+        role="group"
+        aria-label="Sort stories"
+      >
+        {SORT_OPTIONS.map((option) => {
+          const Icon = SORT_ICONS[option.value];
+          const isActive = active.sort === option.value;
+
+          return (
+            <Link
+              key={option.value}
+              href={buildFilterHref(active, { sort: option.value })}
+              scroll={false}
+              aria-current={isActive ? "true" : undefined}
+              className={cn("filter-chip", isActive && "filter-chip--active")}
+            >
+              <Icon className="size-4 shrink-0" aria-hidden="true" />
+              {option.label}
+              <LinkPending />
+            </Link>
+          );
+        })}
+      </div>
     </div>
   );
 };

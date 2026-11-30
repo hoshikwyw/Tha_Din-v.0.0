@@ -60,35 +60,33 @@ const UserProfilePage = async ({ params, searchParams }: ProfileProps) => {
   const displayName = user.name ?? user.username ?? 'Author'
 
   return (
-    <section className="profile_container">
-      {/* Sticky from `lg` up, so the author stays in view while their
-          stories scroll past. */}
-      <aside className="profile_card" aria-label="Author profile">
-        <ImageWithFallback
-          src={user.image}
-          alt=""
-          width={96}
-          height={96}
-          className="profile_image size-24"
-          priority
-        />
-
-        <div className="profile_title">
-          <h1 className="text-24-black line-clamp-2">{displayName}</h1>
+    <>
+      {/* A header like every other page's, with the avatar beside the name.
+          It was a card in a left-hand column, which left one story stranded
+          next to a lot of empty space. */}
+      <section className="page-header">
+        <div className="profile-head">
+          <ImageWithFallback
+            src={user.image}
+            alt=""
+            width={96}
+            height={96}
+            className="profile_image size-16 sm:size-24"
+            priority
+          />
+          <div className="min-w-0">
+            {/* GitHub accounts created without a public login leave this
+                empty; a lone "@" looked like a rendering bug. */}
+            {user.username && <p className="tag">@{user.username}</p>}
+            <h1 className="heading">{displayName}</h1>
+            {user.bio && <p className="sub-heading">{user.bio}</p>}
+          </div>
         </div>
+      </section>
 
-        {/* GitHub accounts created without a public login leave this empty;
-            a lone "@" looked like a rendering bug. */}
-        {user.username && (
-          <p className="eyebrow text-black-100">@{user.username}</p>
-        )}
-
-        {user.bio && <p className="mt-4 text-14-normal">{user.bio}</p>}
-      </aside>
-
-      <div className="flex-1 flex flex-col gap-6 min-w-0">
-        <h2 className="text-30-bold">
-          {isOwner ? 'Your stories' : `Stories by ${displayName}`}
+      <section className="section_container" aria-labelledby="profile-stories-heading">
+        <h2 id="profile-stories-heading" className="text-30-bold mb-6">
+          {isOwner ? 'Your stories' : 'Stories'}
         </h2>
         {/* Keyed by page so the skeleton shows again when moving between
             pages, instead of the old page sitting there until the new one
@@ -96,15 +94,15 @@ const UserProfilePage = async ({ params, searchParams }: ProfileProps) => {
         <Suspense
           key={page}
           fallback={
-            <ul className="card_grid-sm">
-              <NewsCardSkeleton count={4} />
+            <ul className="card_grid">
+              <NewsCardSkeleton count={3} />
             </ul>
           }
         >
           <UserNews id={id} page={page} isOwner={isOwner} canCreate={isOwner && isAdmin} />
         </Suspense>
-      </div>
-    </section>
+      </section>
+    </>
   )
 }
 

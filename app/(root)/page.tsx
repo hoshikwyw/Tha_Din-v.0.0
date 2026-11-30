@@ -129,53 +129,63 @@ export default async function Home({
     ? `Search results for "${query}"`
     : `${activeCategory?.title ?? category?.replace(/-/g, " ") ?? ""} news`;
 
-  const listHeading = activeSort === "popular" ? "Most read" : "Latest stories";
+  // Under a "Search results for…" header, "Latest stories" read oddly.
+  const listHeading = query
+    ? "Results"
+    : activeSort === "popular"
+      ? "Most read"
+      : "Latest stories";
 
   // The lead-story layout needs a grid underneath it to read as a feature;
   // with one or two results it would just be an oversized card. Search results
   // stay a uniform grid — relevance has no "lead".
-  // Only the first page has a lead; on later pages it would promote an
-  // arbitrary story from the middle of the list.
-  const showLead = !query && page === 1 && posts.length > 2;
+  // The newest story leads the first page, full width. Later pages and search
+  // results have no "lead": it would promote an arbitrary story from the
+  // middle of the list.
+  const showLead = !query && page === 1 && posts.length > 0;
 
   return (
     <>
-      {isFiltered ? (
-        <section className="page-header page-header--compact">
-          <p className="tag">{query ? "Search" : "Category"}</p>
-          <h1 className="heading">{filterHeading}</h1>
+      {/* Title on the left, search on the right — both on the same edge as
+          the list below. The header used to be a tall centred block that
+          pushed the first story most of the way down the screen. */}
+      <section className={isFiltered ? "page-header page-header--compact" : "page-header"}>
+        <div className="masthead">
+          <div className="min-w-0">
+            <p className="tag">
+              {query ? "Search" : category ? "Category" : siteConfig.name}
+            </p>
+            <h1 className="heading">
+              {isFiltered ? filterHeading : "Curated news highlights"}
+            </h1>
+            {!isFiltered && (
+              <p className="sub-heading">
+                Stories that spark curiosity and innovation, across technology,
+                healthcare and industry.
+              </p>
+            )}
+          </div>
           <SearchForm query={query ?? ""} category={category} sort={activeSort} />
-        </section>
-      ) : (
-        <section className="page-header">
-          <p className="tag">{siteConfig.name}</p>
-          <h1 className="heading">Curated news highlights</h1>
-          {/* Was a 60-word paragraph that pushed the first story below the
-              fold on every screen size. One line says the same thing. */}
-          <p className="sub-heading">
-            Stories that spark curiosity and innovation, across technology,
-            healthcare and industry.
-          </p>
-          <SearchForm query="" category={category} sort={activeSort} />
-        </section>
-      )}
+        </div>
+      </section>
 
       <section className="section_container" aria-labelledby="news-list-heading">
-        <h2 id="news-list-heading" className="text-30-bold">
-          {listHeading}
-        </h2>
+        <div className="list-head">
+          <h2 id="news-list-heading" className="text-30-bold">
+            {listHeading}
+          </h2>
+          <p className="filter-count">
+            {total} {total === 1 ? "story" : "stories"}
+          </p>
+        </div>
 
-        <NewsFilters
-          categories={categories ?? []}
-          active={active}
-          total={total}
-        />
+        <NewsFilters categories={categories ?? []} active={active} />
 
         {/* The empty state lives outside the <ul>: an empty list is
             meaningless to a screen reader. */}
         {posts.length > 0 ? (
           <>
-            <ul className="mt-7 card_grid">
+            <ul className="mt-6 card_grid">
               {posts.map((post: NewsCardType, index: number) => (
                 <NewsCard
                   key={post._id}
@@ -193,7 +203,7 @@ export default async function Home({
           </>
         ) : pastEnd ? (
           <EmptyState
-            className="mt-7"
+            className="mt-6"
             icon={<SearchX className="size-6" />}
             title="There is no page that far"
             description={`This list has ${totalPages} ${totalPages === 1 ? "page" : "pages"}.`}
@@ -205,7 +215,7 @@ export default async function Home({
           />
         ) : (
           <EmptyState
-            className="mt-7"
+            className="mt-6"
             icon={<SearchX className="size-6" />}
             title="No stories found"
             description={
