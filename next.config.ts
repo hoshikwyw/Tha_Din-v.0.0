@@ -1,4 +1,4 @@
-import { withSentryConfig } from "@sentry/nextjs";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import { ALLOWED_IMAGE_HOSTS } from "./lib/images";
 
@@ -27,10 +27,6 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  // Lint errors now fail the build too. Both escape hatches are closed.
-  eslint: {
-    ignoreDuringBuilds: false,
-  },
   images: {
     // Previously `hostname: "*"`, which turned the optimiser into an open image
     // proxy: anyone could pass /_next/image?url=<any-url> and have this server
@@ -53,9 +49,6 @@ export default withSentryConfig(nextConfig, {
   silent: !process.env.CI,
   widenClientFileUpload: true,
   reactComponentAnnotation: { enabled: true },
-  hideSourceMaps: true,
-  disableLogger: true,
-  automaticVercelMonitors: true,
   sourcemaps: {
     disable: !process.env.SENTRY_AUTH_TOKEN,
   },

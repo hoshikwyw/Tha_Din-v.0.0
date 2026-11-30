@@ -35,6 +35,9 @@ export default function Error({
   useEffect(() => {
     // `navigator.onLine` is only trustworthy in the negative: false reliably
     // means no connection, true does not guarantee the server is reachable.
+    // Reading a browser-only value once after mount is the intended use here:
+    // it cannot be read during server rendering without a hydration mismatch.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsOffline(!navigator.onLine);
 
     const onOffline = () => setIsOffline(true);

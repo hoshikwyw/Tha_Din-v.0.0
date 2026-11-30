@@ -22,6 +22,9 @@ const ThemeToggle = () => {
   useEffect(() => {
     // The boot script has already set the class; read back from it so the two
     // can never disagree.
+    // Reading a browser-only value once after mount is the intended use here:
+    // it cannot be read during server rendering without a hydration mismatch.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
   }, []);
 

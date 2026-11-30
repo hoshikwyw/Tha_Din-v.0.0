@@ -1,5 +1,6 @@
-// This file configures the initialization of Sentry on the client.
-// The config you add here will be used whenever a users loads a page in their browser.
+// Sentry setup for the browser. Next.js loads this file automatically before the
+// app starts; it replaces the old sentry.client.config.ts, which newer Sentry
+// versions no longer pick up.
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
 import * as Sentry from "@sentry/nextjs";
@@ -28,3 +29,6 @@ Sentry.init({
   // Setting this option to true will print useful information to the console while you're setting up Sentry.
   debug: false,
 });
+
+// Lets Sentry time client-side navigations between pages.
+export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

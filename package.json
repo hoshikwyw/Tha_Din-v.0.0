@@ -6,7 +6,7 @@
     "dev": "next dev -p 3004",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "predev": "npm run typegen",
     "prebuild": "npm run typegen",
     "typegen": "sanity schema extract --path=./sanity/extract.json && sanity typegen generate"
@@ -16,9 +16,9 @@
     "node": "24.x"
   },
   "overrides": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "next": "^15.5.15"
+    "react": "$react",
+    "react-dom": "$react-dom",
+    "next": "$next"
   },
   "dependencies": {
     "@radix-ui/react-avatar": "^1.1.1",
@@ -28,7 +28,7 @@
     "@sanity/icons": "^3.7.4",
     "@sanity/image-url": "^1.2.0",
     "@sanity/vision": "^4.22.1",
-    "@sentry/nextjs": "^8.38.0",
+    "@sentry/nextjs": "^11.20.0",
     "@tailwindcss/typography": "^0.5.15",
     "@uiw/react-md-editor": "^4.0.4",
     "class-variance-authority": "^0.7.0",
@@ -36,7 +36,7 @@
     "easymde": "^2.18.0",
     "lucide-react": "^0.456.0",
     "markdown-it": "^14.1.0",
-    "next": "^15.5.15",
+    "next": "^16.4.6",
     "next-auth": "^5.0.0-beta.25",
     "next-sanity": "^11.6.13",
     "react": "^19.0.0",
@@ -53,12 +53,12 @@
   },
   "devDependencies": {
     "@types/markdown-it": "^14.1.2",
-    "@types/node": "^20",
+    "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/sanitize-html": "^2.16.1",
-    "eslint": "^8",
-    "eslint-config-next": "15.0.2",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
