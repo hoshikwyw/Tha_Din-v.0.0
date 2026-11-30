@@ -68,6 +68,7 @@ const UserProfilePage = async ({ params, searchParams }: ProfileProps) => {
         <div className="profile-head">
           <ImageWithFallback
             src={user.image}
+            variant="avatar"
             alt=""
             width={96}
             height={96}

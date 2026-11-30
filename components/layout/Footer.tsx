@@ -5,6 +5,8 @@ import { siteConfig } from "@/lib/site";
 const FOOTER_LINKS = [
   { href: "/", label: "Latest" },
   { href: "/?sort=popular", label: "Most read" },
+  // A plain anchor to the top of the page; long articles end a long way down.
+  { href: "#top", label: "Back to top" },
 ] as const;
 
 /**
@@ -18,6 +20,7 @@ const Footer = () => (
       <div className="max-w-sm">
         <p className="text-lg font-bold tracking-tight text-black">
           {siteConfig.name}
+          <span className="text-secondary" aria-hidden="true">.</span>
         </p>
         <p className="mt-2 text-sm leading-relaxed text-black-100">
           {siteConfig.description}

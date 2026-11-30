@@ -1,4 +1,4 @@
-import { cn, formatCount, formatDate } from "@/lib/utils";
+import { cn, formatCount, formatShortDate } from "@/lib/utils";
 import { EyeIcon } from "lucide-react";
 import ImageWithFallback from "@/components/shared/ImageWithFallback";
 import Link from "next/link";
@@ -82,6 +82,8 @@ const NewsCard = ({ post, featured = false, priority = false }: NewsCardProps) =
 
       <div className="news-card_body">
         <div className="news-card_meta">
+          {/* Says why this one is bigger than the rest. */}
+          {featured && <span className="news-card_badge">Featured</span>}
           {categoryTitle &&
             (categorySlug ? (
               <Link
@@ -95,7 +97,7 @@ const NewsCard = ({ post, featured = false, priority = false }: NewsCardProps) =
             ))}
           {categoryTitle && <span aria-hidden="true">&middot;</span>}
           <time dateTime={_createdAt} className="news-card_date">
-            {formatDate(_createdAt)}
+            {formatShortDate(_createdAt)}
           </time>
         </div>
 
@@ -112,6 +114,7 @@ const NewsCard = ({ post, featured = false, priority = false }: NewsCardProps) =
             <Link href={`/user/${author._id}`} className="news-card_author">
               <ImageWithFallback
                 src={author.image}
+                variant="avatar"
                 alt=""
                 width={24}
                 height={24}

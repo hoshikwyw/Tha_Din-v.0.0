@@ -13,7 +13,7 @@ export default async function Layout({children} : Readonly<{children: React.Reac
         // The navbar used to sit *inside* <main>, so "skip to main content"
         // had nowhere meaningful to land and the landmark included the site
         // chrome. <main> now wraps only the page itself.
-        <div className="font-work-sans min-h-dvh flex flex-col">
+        <div id="top" className="font-work-sans min-h-dvh flex flex-col">
             <a href="#main-content" className="skip-link">
                 Skip to main content
             </a>

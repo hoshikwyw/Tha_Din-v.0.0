@@ -31,6 +31,8 @@ const Navbar = async () => {
         <Link href="/" className="shrink-0 group" aria-label="Tha Din — home">
           <span className="text-xl sm:text-2xl font-bold tracking-tight text-black transition-colors group-hover:text-secondary">
             Tha Din
+            {/* The one place the accent colour appears in the chrome. */}
+            <span className="text-secondary" aria-hidden="true">.</span>
           </span>
         </Link>
 

@@ -17,6 +17,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import View from "@/components/news/View";
 import StoryAdminActions from "@/components/news/StoryAdminActions";
+import ShareButton from "@/components/news/ShareButton";
+import ReadingProgress from "@/components/news/ReadingProgress";
 import NewsCard, { NewsCardType } from "@/components/news/NewsCard";
 
 const md = markdownit();
@@ -177,7 +179,8 @@ const NewsDetailPage = async ({
       />
       {/* One reading column: headline, picture, text and author box all
           share the same edges. */}
-      <article className="article">
+      <ReadingProgress targetId="article" />
+      <article id="article" className="article">
         <header>
           {/* A way back that does not depend on the browser's back button —
               readers often arrive here directly from a shared link. */}
@@ -200,42 +203,49 @@ const NewsDetailPage = async ({
           <h1 className="heading">{post.title}</h1>
           {post.description && <p className="sub-heading">{post.description}</p>}
 
+          {/* Author and the facts about the story on the left, Share on the
+              right. The date line sits under the name so the row keeps its
+              shape on a phone instead of wrapping into three. */}
           <div className="article-byline">
-            {post.author?._id ? (
-              <Link
-                href={`/user/${post.author._id}`}
-                className="flex gap-2.5 items-center min-w-0 transition-opacity hover:opacity-75"
-              >
-                <ImageWithFallback
-                  src={post.author.image}
-                  alt=""
-                  width={36}
-                  height={36}
-                  className="rounded-full border border-border shrink-0"
-                />
-                <span className="text-[15px] font-semibold text-black truncate">
-                  {post.author.name}
-                </span>
-              </Link>
-            ) : (
-              <span className="text-[15px] font-semibold text-black">
-                Unknown author
-              </span>
-            )}
+            <div className="flex min-w-0 items-center gap-3">
+              <ImageWithFallback
+                src={post.author?.image}
+                variant="avatar"
+                alt=""
+                width={40}
+                height={40}
+                className="size-10 rounded-full border border-border shrink-0"
+              />
+              <div className="min-w-0">
+                {post.author?._id ? (
+                  <Link
+                    href={`/user/${post.author._id}`}
+                    className="block truncate text-[15px] font-semibold text-black transition-opacity hover:opacity-75"
+                  >
+                    {post.author.name}
+                  </Link>
+                ) : (
+                  <span className="block text-[15px] font-semibold text-black">
+                    Unknown author
+                  </span>
+                )}
+                <ul className="article-meta">
+                  <li>
+                    <time dateTime={post._createdAt}>
+                      {formatDate(post._createdAt)}
+                    </time>
+                  </li>
+                  <li>{minutes} min read</li>
+                  <li>
+                    <Suspense fallback={<Skeleton className="h-4 w-16" />}>
+                      <View id={id} />
+                    </Suspense>
+                  </li>
+                </ul>
+              </div>
+            </div>
 
-            <ul className="article-meta">
-              <li>
-                <time dateTime={post._createdAt}>
-                  {formatDate(post._createdAt)}
-                </time>
-              </li>
-              <li>{minutes} min read</li>
-              <li>
-                <Suspense fallback={<Skeleton className="h-4 w-16" />}>
-                  <View id={id} />
-                </Suspense>
-              </li>
-            </ul>
+            <ShareButton title={post.title ?? siteConfig.name} />
           </div>
 
           {/* Streams in separately: checking the session must not hold up the
@@ -282,6 +292,7 @@ const NewsDetailPage = async ({
           <aside className="author-card" aria-label="About the author">
             <ImageWithFallback
               src={post.author.image}
+              variant="avatar"
               alt=""
               width={48}
               height={48}

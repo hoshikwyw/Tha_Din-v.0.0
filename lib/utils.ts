@@ -13,6 +13,15 @@ export function formatDate(date: string) {
   })
 }
 
+/** "Apr 20, 2026" — for cards, where the long month wrapped the meta line. */
+export function formatShortDate(date: string) {
+  return new Date(date).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  })
+}
+
 export function parseServerActionResponse<T>(response: T): T {
   return JSON.parse(JSON.stringify(response))
 }
