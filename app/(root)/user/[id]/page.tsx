@@ -3,17 +3,25 @@ import ImageWithFallback from '@/components/shared/ImageWithFallback'
 import { NewsCardSkeleton } from '@/components/news/NewsCard'
 import UserNews from '@/components/news/UserNews'
 import { getSessionWithRole } from '@/lib/admin'
+import { parsePage } from '@/lib/news-filters'
 import { absoluteUrl, siteConfig } from '@/lib/site'
 import { getAuthorById } from '@/sanity/lib/fetchers'
 import { notFound } from 'next/navigation'
 import React, { Suspense } from 'react'
 
+type ProfileProps = {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ page?: string }>
+}
+
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ id: string }>
-}): Promise<Metadata> {
+  searchParams,
+}: ProfileProps): Promise<Metadata> {
   const { id } = await params
+  const page = parsePage((await searchParams).page)
+  // Each page of an author's stories is its own URL for search engines.
+  const profilePath = page > 1 ? `/user/${id}?page=${page}` : `/user/${id}`
   const user = await getAuthorById(id)
 
   if (!user) {
@@ -24,9 +32,9 @@ export async function generateMetadata({
   const description = user.bio || `Stories written by ${name} on ${siteConfig.name}.`
 
   return {
-    title: name,
+    title: page > 1 ? `${name} — page ${page}` : name,
     description,
-    alternates: { canonical: absoluteUrl(`/user/${id}`) },
+    alternates: { canonical: absoluteUrl(profilePath) },
     openGraph: {
       type: 'profile',
       title: name,
@@ -38,8 +46,9 @@ export async function generateMetadata({
   }
 }
 
-const UserProfilePage = async ({params}: {params: Promise<{id: string}>}) => {
+const UserProfilePage = async ({ params, searchParams }: ProfileProps) => {
   const id = (await params).id
+  const page = parsePage((await searchParams).page)
 
   const [{ session, isAdmin }, user] = await Promise.all([
     getSessionWithRole(),
@@ -81,11 +90,19 @@ const UserProfilePage = async ({params}: {params: Promise<{id: string}>}) => {
         <h2 className="text-30-bold">
           {isOwner ? 'Your stories' : `Stories by ${displayName}`}
         </h2>
-        <ul className="card_grid-sm">
-          <Suspense fallback={<NewsCardSkeleton count={4} />}>
-            <UserNews id={id} isOwner={isOwner} canCreate={isOwner && isAdmin} />
-          </Suspense>
-        </ul>
+        {/* Keyed by page so the skeleton shows again when moving between
+            pages, instead of the old page sitting there until the new one
+            arrives. */}
+        <Suspense
+          key={page}
+          fallback={
+            <ul className="card_grid-sm">
+              <NewsCardSkeleton count={4} />
+            </ul>
+          }
+        >
+          <UserNews id={id} page={page} isOwner={isOwner} canCreate={isOwner && isAdmin} />
+        </Suspense>
       </div>
     </section>
   )

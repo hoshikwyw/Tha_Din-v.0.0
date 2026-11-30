@@ -435,33 +435,36 @@ export type AUTHOR_BY_ID_QUERY_RESULT = {
 
 // Source: sanity/lib/queries.ts
 // Variable: NEWS_BY_AUTHOR_QUERY
-// Query: *[_type == 'news' && author._ref == $id] | order(_createdAt desc) {    _id,    title,    slug,    _createdAt,    author->{        _id, name, image, bio    },    views,    description,    image,    category->{ _id, title, slug }}
-export type NEWS_BY_AUTHOR_QUERY_RESULT = Array<{
-  _id: string;
-  title: string | null;
-  slug: Slug | null;
-  _createdAt: string;
-  author: {
-    _id: string;
-    name: string | null;
-    image: string | null;
-    bio: string | null;
-  } | null;
-  views: number | null;
-  description: string | null;
-  image: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-  } | null;
-  category: {
+// Query: {  "total": count(*[_type == 'news' && author._ref == $id]),  "items": *[_type == 'news' && author._ref == $id] | order(_createdAt desc) [$start...$end] {    _id,    title,    slug,    _createdAt,    author->{        _id, name, image, bio    },    views,    description,    image,    category->{ _id, title, slug }  }}
+export type NEWS_BY_AUTHOR_QUERY_RESULT = {
+  total: number;
+  items: Array<{
     _id: string;
     title: string | null;
     slug: Slug | null;
-  } | null;
-}>;
+    _createdAt: string;
+    author: {
+      _id: string;
+      name: string | null;
+      image: string | null;
+      bio: string | null;
+    } | null;
+    views: number | null;
+    description: string | null;
+    image: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+    category: {
+      _id: string;
+      title: string | null;
+      slug: Slug | null;
+    } | null;
+  }>;
+};
 
 // Source: sanity/lib/queries.ts
 // Variable: PLAYLIST_BY_SLUG_QUERY
@@ -535,7 +538,7 @@ declare global {
     '\n    *[_type == "news" && _id == $id][0]{\n        _id, views\n    }\n': NEWS_VIEWS_QUERY_RESULT;
     '\n    *[_type == "author" && id == $id][0]{\n        _id,\n        id,\n        name,\n        username,\n        image,\n        bio\n    }\n': AUTHOR_BY_GITHUB_ID_QUERY_RESULT;
     '\n    *[_type == "author" && _id == $id][0]{\n        _id,\n        id,\n        name,\n        username,\n        image,\n        bio\n    }\n': AUTHOR_BY_ID_QUERY_RESULT;
-    "*[_type == 'news' && author._ref == $id] | order(_createdAt desc) {\n    _id,\n    title,\n    slug,\n    _createdAt,\n    author->{\n        _id, name, image, bio\n    },\n    views,\n    description,\n    image,\n    category->{ _id, title, slug }\n}": NEWS_BY_AUTHOR_QUERY_RESULT;
+    "{\n  \"total\": count(*[_type == 'news' && author._ref == $id]),\n  \"items\": *[_type == 'news' && author._ref == $id] | order(_createdAt desc) [$start...$end] {\n    _id,\n    title,\n    slug,\n    _createdAt,\n    author->{\n        _id, name, image, bio\n    },\n    views,\n    description,\n    image,\n    category->{ _id, title, slug }\n  }\n}": NEWS_BY_AUTHOR_QUERY_RESULT;
     '*[_type == "playlist" && slug.current == $slug][0]{\n  _id,\n  title,\n  slug,\n  select[]->{\n    _id,\n    _createdAt,\n    title,\n    slug,\n    author->{\n      _id,\n      name,\n      slug,\n      image,\n      bio\n    },\n    views,\n    description,\n    category->{ _id, title, slug },\n    image,\n    pitch\n  }\n}': PLAYLIST_BY_SLUG_QUERY_RESULT;
     '*[_type == "category"] | order(title asc) {\n  _id,\n  title,\n  slug,\n  description\n}': CATEGORIES_QUERY_RESULT;
     '*[_type == "news" && defined(slug.current)] | order(_updatedAt desc) {\n  _id,\n  _updatedAt\n}': NEWS_SITEMAP_QUERY_RESULT;

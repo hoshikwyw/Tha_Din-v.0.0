@@ -115,7 +115,10 @@ export const AUTHOR_BY_ID_QUERY = defineQuery(`
     }
 `)
 
-export const NEWS_BY_AUTHOR_QUERY = defineQuery(`*[_type == 'news' && author._ref == $id] | order(_createdAt desc) {
+/** One page of an author's stories, newest first, plus the total count. */
+export const NEWS_BY_AUTHOR_QUERY = defineQuery(`{
+  "total": count(*[_type == 'news' && author._ref == $id]),
+  "items": *[_type == 'news' && author._ref == $id] | order(_createdAt desc) [$start...$end] {
     _id,
     title,
     slug,
@@ -127,6 +130,7 @@ export const NEWS_BY_AUTHOR_QUERY = defineQuery(`*[_type == 'news' && author._re
     description,
     image,
     category->{ _id, title, slug }
+  }
 }`);
 
 export const PLAYLIST_BY_SLUG_QUERY = defineQuery(`*[_type == "playlist" && slug.current == $slug][0]{

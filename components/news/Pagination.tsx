@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import LinkPending from "@/components/shared/LinkPending";
-import { buildFilterHref, type ActiveFilters } from "@/lib/news-filters";
 
 /**
  * Which page numbers to show: always the first and last, the current page and
@@ -24,21 +23,22 @@ const pageItems = (current: number, total: number): (number | "gap")[] => {
 };
 
 /**
- * Page links for the news list. Plain links, like the filters: the page is
- * URL state, so it stays shareable and works without client JavaScript.
+ * Page links for a list of stories. Plain links, like the filters: the page
+ * is URL state, so it stays shareable and works without client JavaScript.
+ *
+ * The caller supplies `hrefFor`, because the home list and an author's
+ * profile build their URLs differently.
  */
 const Pagination = ({
-  active,
+  hrefFor,
   page,
   totalPages,
 }: {
-  active: ActiveFilters;
+  hrefFor: (page: number) => string;
   page: number;
   totalPages: number;
 }) => {
   if (totalPages <= 1) return null;
-
-  const hrefFor = (target: number) => buildFilterHref(active, { page: target });
 
   return (
     <nav aria-label="Pages" className="pagination">

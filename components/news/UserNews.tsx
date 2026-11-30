@@ -1,52 +1,89 @@
 import Link from 'next/link'
-import { Newspaper } from 'lucide-react'
+import { Newspaper, SearchX } from 'lucide-react'
 import React from 'react'
 import EmptyState from '@/components/shared/EmptyState'
 import { Button } from '@/components/ui/button'
+import { PAGE_SIZE } from '@/lib/news-filters'
 import { client, contentCache } from '@/sanity/lib/client'
 import { NEWS_BY_AUTHOR_QUERY } from '@/sanity/lib/queries'
 import NewsCard, { NewsCardType } from './NewsCard'
+import Pagination from './Pagination'
 
 type UserNewsProps = {
     id: string
+    /** 1-based page number, already validated by the caller. */
+    page?: number
     /** The signed-in user is looking at their own profile. */
     isOwner?: boolean
     /** Owner who is also allowed to publish — gets a "write" shortcut. */
     canCreate?: boolean
 }
 
-const UserNews = async ({ id, isOwner = false, canCreate = false }: UserNewsProps) => {
-    const news = await client.fetch(NEWS_BY_AUTHOR_QUERY, { id }, contentCache)
+/**
+ * An author's stories, a page at a time.
+ *
+ * It renders its own list rather than bare <li>s for the parent's <ul>, so
+ * the page links and the empty states can sit beside the list instead of
+ * having to be squeezed inside it.
+ */
+const UserNews = async ({ id, page = 1, isOwner = false, canCreate = false }: UserNewsProps) => {
+    const start = (page - 1) * PAGE_SIZE
+    const { total, items } = await client.fetch(
+        NEWS_BY_AUTHOR_QUERY,
+        { id, start, end: start + PAGE_SIZE },
+        contentCache,
+    )
 
-    if (news.length === 0) {
+    const profileHref = (target: number) =>
+        target > 1 ? `/user/${id}?page=${target}` : `/user/${id}`
+
+    if (total === 0) {
         return (
-            // Rendered into the parent's <ul>, so the empty state has to be an <li>.
-            <li className="col-span-full list-none">
-                <EmptyState
-                    icon={<Newspaper className="size-6" />}
-                    title="No stories yet"
-                    description={
-                        isOwner
-                            ? "Stories you publish will appear here."
-                            : "This author hasn't published anything yet."
-                    }
-                    action={
-                        canCreate ? (
-                            <Button asChild>
-                                <Link href="/news/create">Write a story</Link>
-                            </Button>
-                        ) : undefined
-                    }
-                />
-            </li>
+            <EmptyState
+                icon={<Newspaper className="size-6" />}
+                title="No stories yet"
+                description={
+                    isOwner
+                        ? "Stories you publish will appear here."
+                        : "This author hasn't published anything yet."
+                }
+                action={
+                    canCreate ? (
+                        <Button asChild>
+                            <Link href="/news/create">Write a story</Link>
+                        </Button>
+                    ) : undefined
+                }
+            />
+        )
+    }
+
+    const totalPages = Math.ceil(total / PAGE_SIZE)
+
+    // A page number past the end: an old link or a hand-edited URL.
+    if (items.length === 0) {
+        return (
+            <EmptyState
+                icon={<SearchX className="size-6" />}
+                title="There is no page that far"
+                description={`This list has ${totalPages} ${totalPages === 1 ? "page" : "pages"}.`}
+                action={
+                    <Button asChild variant="outline">
+                        <Link href={profileHref(1)}>Back to the first page</Link>
+                    </Button>
+                }
+            />
         )
     }
 
     return (
         <>
-            {news.map((post: NewsCardType) => (
-                <NewsCard key={post._id} post={post} />
-            ))}
+            <ul className="card_grid-sm">
+                {items.map((post: NewsCardType) => (
+                    <NewsCard key={post._id} post={post} />
+                ))}
+            </ul>
+            <Pagination hrefFor={profileHref} page={page} totalPages={totalPages} />
         </>
     )
 }

@@ -185,7 +185,11 @@ export default async function Home({
                 />
               ))}
             </ul>
-            <Pagination active={active} page={page} totalPages={totalPages} />
+            <Pagination
+              hrefFor={(target) => buildFilterHref(active, { page: target })}
+              page={page}
+              totalPages={totalPages}
+            />
           </>
         ) : pastEnd ? (
           <EmptyState
