@@ -3,14 +3,34 @@ import { EyeIcon } from "lucide-react";
 import ImageWithFallback from "@/components/shared/ImageWithFallback";
 import Link from "next/link";
 import React from "react";
-import { Author, Category, News } from "@/sanity/types";
 import { Skeleton } from "@/components/ui/skeleton";
 import { resolveCategorySlug, resolveCategoryTitle } from "@/sanity/lib/category";
 import { resolveImageUrl } from "@/sanity/lib/image";
 
-export type NewsCardType = Omit<News, "author" | "category"> & {
-  author?: Author;
-  category?: Pick<Category, "_id" | "title" | "slug"> | null;
+/**
+ * Only the fields the card reads. It used to be derived from the full `News`
+ * document type, which demanded `_type`, `_rev` and `_updatedAt` — fields
+ * none of the list queries select. Describing the shape directly lets every
+ * query result (home list, author page, playlist) be passed in as it is.
+ */
+export type NewsCardType = {
+  _id: string;
+  _createdAt: string;
+  title?: string | null;
+  description?: string | null;
+  views?: number | null;
+  /** Sanity image object, or a bare URL string on legacy documents. */
+  image?: unknown;
+  author?: {
+    _id: string;
+    name?: string | null;
+    image?: string | null;
+  } | null;
+  category?: {
+    _id: string;
+    title?: string | null;
+    slug?: { current?: string | null } | null;
+  } | null;
 };
 
 type NewsCardProps = {

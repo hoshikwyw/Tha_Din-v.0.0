@@ -12,7 +12,16 @@
  * ---------------------------------------------------------------------------------
  */
 
-// Source: schema.json
+export declare const internalGroqTypeReferenceTo: unique symbol;
+
+// Source: sanity/extract.json
+export type NewsReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "news";
+};
+
 export type Playlist = {
   _id: string;
   _type: "playlist";
@@ -21,13 +30,38 @@ export type Playlist = {
   _rev: string;
   title?: string;
   slug?: Slug;
-  select?: Array<{
-    _ref: string;
-    _type: "reference";
-    _weak?: boolean;
-    _key: string;
-    [internalGroqTypeReferenceTo]?: "news";
-  }>;
+  select?: Array<
+    {
+      _key: string;
+    } & NewsReference
+  >;
+};
+
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
+};
+
+export type AuthorReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "author";
+};
+
+export type CategoryReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "category";
+};
+
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
 };
 
 export type News = {
@@ -38,27 +72,12 @@ export type News = {
   _rev: string;
   title?: string;
   slug?: Slug;
-  author?: {
-    _ref: string;
-    _type: "reference";
-    _weak?: boolean;
-    [internalGroqTypeReferenceTo]?: "author";
-  };
+  author?: AuthorReference;
   views?: number;
   description?: string;
-  category?: {
-    _ref: string;
-    _type: "reference";
-    _weak?: boolean;
-    [internalGroqTypeReferenceTo]?: "category";
-  };
+  category?: CategoryReference;
   image?: {
-    asset?: {
-      _ref: string;
-      _type: "reference";
-      _weak?: boolean;
-      [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-    };
+    asset?: SanityImageAssetReference;
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
@@ -67,7 +86,25 @@ export type News = {
   facebookLink?: string;
   tiktokLink?: string;
   instagramLink?: string;
-  pitch?: string;
+  pitch?: Markdown;
+};
+
+export type Markdown = string;
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
 };
 
 export type Category = {
@@ -95,7 +132,43 @@ export type Author = {
   bio?: string;
 };
 
-export type Markdown = string;
+export type SanityReleaseMetadata = {
+  _type: "sanity.releaseMetadata";
+  title?: string;
+  description?: string;
+  releaseType?: "asap" | "scheduled" | "undecided";
+  intendedPublishAt?: string;
+  cardinality?: "many" | "one";
+};
+
+export type SystemRelease = {
+  _id: string;
+  _type: "system.release";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  state?:
+    | "active"
+    | "archiving"
+    | "unarchiving"
+    | "archived"
+    | "published"
+    | "publishing"
+    | "scheduled"
+    | "scheduling";
+  error?: {
+    message?: string;
+  };
+  publishAt?: string;
+  publishedAt?: string;
+  metadata?: SanityReleaseMetadata;
+  finalDocumentStates?: Array<{
+    id?: string;
+    _key: string;
+  }>;
+  userId?: string;
+};
 
 export type SanityImagePaletteSwatch = {
   _type: "sanity.imagePaletteSwatch";
@@ -123,20 +196,16 @@ export type SanityImageDimensions = {
   aspectRatio?: number;
 };
 
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
+export type SanityImageMetadata = {
+  _type: "sanity.imageMetadata";
+  location?: Geopoint;
+  dimensions?: SanityImageDimensions;
+  palette?: SanityImagePalette;
+  lqip?: string;
+  blurHash?: string;
+  thumbHash?: string;
+  hasAlpha?: boolean;
+  isOpaque?: boolean;
 };
 
 export type SanityFileAsset = {
@@ -159,6 +228,13 @@ export type SanityFileAsset = {
   path?: string;
   url?: string;
   source?: SanityAssetSourceData;
+};
+
+export type SanityAssetSourceData = {
+  _type: "sanity.assetSourceData";
+  name?: string;
+  id?: string;
+  url?: string;
 };
 
 export type SanityImageAsset = {
@@ -184,17 +260,6 @@ export type SanityImageAsset = {
   source?: SanityAssetSourceData;
 };
 
-export type SanityImageMetadata = {
-  _type: "sanity.imageMetadata";
-  location?: Geopoint;
-  dimensions?: SanityImageDimensions;
-  palette?: SanityImagePalette;
-  lqip?: string;
-  blurHash?: string;
-  hasAlpha?: boolean;
-  isOpaque?: boolean;
-};
-
 export type Geopoint = {
   _type: "geopoint";
   lat?: number;
@@ -202,18 +267,275 @@ export type Geopoint = {
   alt?: number;
 };
 
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
-};
+export type AllSanitySchemaTypes =
+  | NewsReference
+  | Playlist
+  | Slug
+  | AuthorReference
+  | CategoryReference
+  | SanityImageAssetReference
+  | News
+  | Markdown
+  | SanityImageCrop
+  | SanityImageHotspot
+  | Category
+  | Author
+  | SanityReleaseMetadata
+  | SystemRelease
+  | SanityImagePaletteSwatch
+  | SanityImagePalette
+  | SanityImageDimensions
+  | SanityImageMetadata
+  | SanityFileAsset
+  | SanityAssetSourceData
+  | SanityImageAsset
+  | Geopoint;
 
-export type SanityAssetSourceData = {
-  _type: "sanity.assetSourceData";
-  name?: string;
-  id?: string;
-  url?: string;
-};
+// Source: sanity/lib/queries.ts
+// Variable: NEWS_LATEST_QUERY
+// Query: *[_type == 'news' && defined(slug.current)      && (!defined($search) || title match $search || description match $search || category->title match $search || author->name match $search)      && (!defined($category) || category->slug.current == $category)    ] | order(_createdAt desc) {        _id,        title,        slug,        _createdAt,        author->{            _id, name, image, bio        },        views,        description,        image,        category->{ _id, title, slug }    }
+export type NEWS_LATEST_QUERY_RESULT = Array<{
+  _id: string;
+  title: string | null;
+  slug: {
+    _type: "slug";
+    current: string;
+    source?: string;
+  };
+  _createdAt: string;
+  author: {
+    _id: string;
+    name: string | null;
+    image: string | null;
+    bio: string | null;
+  } | null;
+  views: number | null;
+  description: string | null;
+  image: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  category: {
+    _id: string;
+    title: string | null;
+    slug: Slug | null;
+  } | null;
+}>;
 
-export type AllSanitySchemaTypes = Playlist | News | Category | Author | Markdown | SanityImagePaletteSwatch | SanityImagePalette | SanityImageDimensions | SanityImageHotspot | SanityImageCrop | SanityFileAsset | SanityImageAsset | SanityImageMetadata | Geopoint | Slug | SanityAssetSourceData;
-export declare const internalGroqTypeReferenceTo: unique symbol;
+// Source: sanity/lib/queries.ts
+// Variable: NEWS_POPULAR_QUERY
+// Query: *[_type == 'news' && defined(slug.current)      && (!defined($search) || title match $search || description match $search || category->title match $search || author->name match $search)      && (!defined($category) || category->slug.current == $category)    ] | order(coalesce(views, 0) desc, _createdAt desc) {        _id,        title,        slug,        _createdAt,        author->{            _id, name, image, bio        },        views,        description,        image,        category->{ _id, title, slug }    }
+export type NEWS_POPULAR_QUERY_RESULT = Array<{
+  _id: string;
+  title: string | null;
+  slug: {
+    _type: "slug";
+    current: string;
+    source?: string;
+  };
+  _createdAt: string;
+  author: {
+    _id: string;
+    name: string | null;
+    image: string | null;
+    bio: string | null;
+  } | null;
+  views: number | null;
+  description: string | null;
+  image: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  category: {
+    _id: string;
+    title: string | null;
+    slug: Slug | null;
+  } | null;
+}>;
+
+// Source: sanity/lib/queries.ts
+// Variable: NEWS_BY_ID_QUERY
+// Query: *[_type == "news" && _id == $id][0]{        _id,        title,        slug,        _createdAt,        author->{            _id, name, username, image, bio        },        views,        description,        image,        category->{ _id, title, slug },        pitch,        facebookLink,        tiktokLink,        instagramLink    }
+export type NEWS_BY_ID_QUERY_RESULT = {
+  _id: string;
+  title: string | null;
+  slug: Slug | null;
+  _createdAt: string;
+  author: {
+    _id: string;
+    name: string | null;
+    username: string | null;
+    image: string | null;
+    bio: string | null;
+  } | null;
+  views: number | null;
+  description: string | null;
+  image: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  category: {
+    _id: string;
+    title: string | null;
+    slug: Slug | null;
+  } | null;
+  pitch: Markdown | null;
+  facebookLink: string | null;
+  tiktokLink: string | null;
+  instagramLink: string | null;
+} | null;
+
+// Source: sanity/lib/queries.ts
+// Variable: NEWS_VIEWS_QUERY
+// Query: *[_type == "news" && _id == $id][0]{        _id, views    }
+export type NEWS_VIEWS_QUERY_RESULT = {
+  _id: string;
+  views: number | null;
+} | null;
+
+// Source: sanity/lib/queries.ts
+// Variable: AUTHOR_BY_GITHUB_ID_QUERY
+// Query: *[_type == "author" && id == $id][0]{        _id,        id,        name,        username,        image,        bio    }
+export type AUTHOR_BY_GITHUB_ID_QUERY_RESULT = {
+  _id: string;
+  id: number | null;
+  name: string | null;
+  username: string | null;
+  image: string | null;
+  bio: string | null;
+} | null;
+
+// Source: sanity/lib/queries.ts
+// Variable: AUTHOR_BY_ID_QUERY
+// Query: *[_type == "author" && _id == $id][0]{        _id,        id,        name,        username,        image,        bio    }
+export type AUTHOR_BY_ID_QUERY_RESULT = {
+  _id: string;
+  id: number | null;
+  name: string | null;
+  username: string | null;
+  image: string | null;
+  bio: string | null;
+} | null;
+
+// Source: sanity/lib/queries.ts
+// Variable: NEWS_BY_AUTHOR_QUERY
+// Query: *[_type == 'news' && author._ref == $id] | order(_createdAt desc) {    _id,    title,    slug,    _createdAt,    author->{        _id, name, image, bio    },    views,    description,    image,    category->{ _id, title, slug }}
+export type NEWS_BY_AUTHOR_QUERY_RESULT = Array<{
+  _id: string;
+  title: string | null;
+  slug: Slug | null;
+  _createdAt: string;
+  author: {
+    _id: string;
+    name: string | null;
+    image: string | null;
+    bio: string | null;
+  } | null;
+  views: number | null;
+  description: string | null;
+  image: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  category: {
+    _id: string;
+    title: string | null;
+    slug: Slug | null;
+  } | null;
+}>;
+
+// Source: sanity/lib/queries.ts
+// Variable: PLAYLIST_BY_SLUG_QUERY
+// Query: *[_type == "playlist" && slug.current == $slug][0]{  _id,  title,  slug,  select[]->{    _id,    _createdAt,    title,    slug,    author->{      _id,      name,      slug,      image,      bio    },    views,    description,    category->{ _id, title, slug },    image,    pitch  }}
+export type PLAYLIST_BY_SLUG_QUERY_RESULT = {
+  _id: string;
+  title: string | null;
+  slug: Slug | null;
+  select: Array<{
+    _id: string;
+    _createdAt: string;
+    title: string | null;
+    slug: Slug | null;
+    author: {
+      _id: string;
+      name: string | null;
+      slug: null;
+      image: string | null;
+      bio: string | null;
+    } | null;
+    views: number | null;
+    description: string | null;
+    category: {
+      _id: string;
+      title: string | null;
+      slug: Slug | null;
+    } | null;
+    image: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+    pitch: Markdown | null;
+  }> | null;
+} | null;
+
+// Source: sanity/lib/queries.ts
+// Variable: CATEGORIES_QUERY
+// Query: *[_type == "category"] | order(title asc) {  _id,  title,  slug,  description}
+export type CATEGORIES_QUERY_RESULT = Array<{
+  _id: string;
+  title: string | null;
+  slug: Slug | null;
+  description: string | null;
+}>;
+
+// Source: sanity/lib/queries.ts
+// Variable: NEWS_SITEMAP_QUERY
+// Query: *[_type == "news" && defined(slug.current)] | order(_updatedAt desc) {  _id,  _updatedAt}
+export type NEWS_SITEMAP_QUERY_RESULT = Array<{
+  _id: string;
+  _updatedAt: string;
+}>;
+
+// Source: sanity/lib/queries.ts
+// Variable: AUTHORS_SITEMAP_QUERY
+// Query: *[_type == "author"] | order(_updatedAt desc) {  _id,  _updatedAt}
+export type AUTHORS_SITEMAP_QUERY_RESULT = Array<{
+  _id: string;
+  _updatedAt: string;
+}>;
+
+// Query TypeMap
+declare global {
+  interface SanityQueries {
+    "*[_type == 'news' && defined(slug.current)\n      && (!defined($search) || title match $search || description match $search || category->title match $search || author->name match $search)\n      && (!defined($category) || category->slug.current == $category)\n    ] | order(_createdAt desc) {\n        _id,\n        title,\n        slug,\n        _createdAt,\n        author->{\n            _id, name, image, bio\n        },\n        views,\n        description,\n        image,\n        category->{ _id, title, slug }\n    }": NEWS_LATEST_QUERY_RESULT;
+    "*[_type == 'news' && defined(slug.current)\n      && (!defined($search) || title match $search || description match $search || category->title match $search || author->name match $search)\n      && (!defined($category) || category->slug.current == $category)\n    ] | order(coalesce(views, 0) desc, _createdAt desc) {\n        _id,\n        title,\n        slug,\n        _createdAt,\n        author->{\n            _id, name, image, bio\n        },\n        views,\n        description,\n        image,\n        category->{ _id, title, slug }\n    }": NEWS_POPULAR_QUERY_RESULT;
+    '*[_type == "news" && _id == $id][0]{\n        _id,\n        title,\n        slug,\n        _createdAt,\n        author->{\n            _id, name, username, image, bio\n        },\n        views,\n        description,\n        image,\n        category->{ _id, title, slug },\n        pitch,\n        facebookLink,\n        tiktokLink,\n        instagramLink\n    }': NEWS_BY_ID_QUERY_RESULT;
+    '\n    *[_type == "news" && _id == $id][0]{\n        _id, views\n    }\n': NEWS_VIEWS_QUERY_RESULT;
+    '\n    *[_type == "author" && id == $id][0]{\n        _id,\n        id,\n        name,\n        username,\n        image,\n        bio\n    }\n': AUTHOR_BY_GITHUB_ID_QUERY_RESULT;
+    '\n    *[_type == "author" && _id == $id][0]{\n        _id,\n        id,\n        name,\n        username,\n        image,\n        bio\n    }\n': AUTHOR_BY_ID_QUERY_RESULT;
+    "*[_type == 'news' && author._ref == $id] | order(_createdAt desc) {\n    _id,\n    title,\n    slug,\n    _createdAt,\n    author->{\n        _id, name, image, bio\n    },\n    views,\n    description,\n    image,\n    category->{ _id, title, slug }\n}": NEWS_BY_AUTHOR_QUERY_RESULT;
+    '*[_type == "playlist" && slug.current == $slug][0]{\n  _id,\n  title,\n  slug,\n  select[]->{\n    _id,\n    _createdAt,\n    title,\n    slug,\n    author->{\n      _id,\n      name,\n      slug,\n      image,\n      bio\n    },\n    views,\n    description,\n    category->{ _id, title, slug },\n    image,\n    pitch\n  }\n}': PLAYLIST_BY_SLUG_QUERY_RESULT;
+    '*[_type == "category"] | order(title asc) {\n  _id,\n  title,\n  slug,\n  description\n}': CATEGORIES_QUERY_RESULT;
+    '*[_type == "news" && defined(slug.current)] | order(_updatedAt desc) {\n  _id,\n  _updatedAt\n}': NEWS_SITEMAP_QUERY_RESULT;
+    '*[_type == "author"] | order(_updatedAt desc) {\n  _id,\n  _updatedAt\n}': AUTHORS_SITEMAP_QUERY_RESULT;
+  }
+}
+// Lets @sanity/client releases that predate the global registry read it too
+declare module "@sanity/client" {
+  interface SanityQueries extends globalThis.SanityQueries {}
+}
