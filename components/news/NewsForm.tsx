@@ -55,7 +55,7 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
     const [category, setCategory] = useState("")
     const [image, setImage] = useState<SelectedImage | null>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
-    const { notifySuccess, notifyError } = useFormFeedback()
+    const { notifyPending, notifySuccess, notifyError } = useFormFeedback()
     const router = useRouter()
 
     const clearError = (field: string) =>
@@ -116,7 +116,7 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
         if (!check.success) {
             setErrors((current) => ({
                 ...current,
-                image: check.error.errors[0]?.message ?? "Please upload an image",
+                image: check.error.issues[0]?.message ?? "Please upload an image",
             }))
             removeImage()
             return
@@ -141,16 +141,25 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
 
             setErrors({})
 
-            const result = await createNews(prevState, formData, pitch)
+            // Uploading the image makes this the slowest action on the site,
+            // so it gets a spinner toast that turns into the result.
+            const pendingId = notifyPending("Publishing your story…")
+            let result: ActionResponse
+            try {
+                result = await createNews(prevState, formData, pitch)
+            } catch {
+                notifyError("Could not publish this story", "Check your connection and try again.", pendingId)
+                return { ...prevState, error: "Request failed", status: "ERROR" }
+            }
 
             if (result.status === "SUCCESS") {
-                notifySuccess("Your story has been published")
+                notifySuccess("Story published", pendingId)
                 router.push(`/news/${result._id}`)
             } else {
                 // Previously only SUCCESS was handled, so a server-side
                 // rejection (not authorised, upload failed) left the form
                 // sitting there with no feedback at all.
-                notifyError(result.error || "Could not publish this story")
+                notifyError("Could not publish this story", result.error || undefined, pendingId)
             }
 
             return result
@@ -168,12 +177,12 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
                     )
                 }
 
-                notifyError("Please fix the highlighted fields and try again")
+                notifyError("Check the form", "Please fix the highlighted fields and try again.")
 
                 return { ...prevState, error: "Validation failed", status: "ERROR" }
             }
 
-            notifyError("An unexpected error occurred")
+            notifyError("Something went wrong", "An unexpected error occurred.")
 
             return {
                 ...prevState,

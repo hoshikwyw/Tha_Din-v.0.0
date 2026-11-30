@@ -23,10 +23,8 @@ const ACCEPTED_IMAGE_TYPES = [
  * users verbatim.
  */
 const text = (label: string) =>
-  z.string({
-    required_error: `${label} is required`,
-    invalid_type_error: `${label} is required`,
-  });
+  // One message for both "missing" and "wrong type" (a null from FormData).
+  z.string({ error: `${label} is required` });
 
 export const newsFormSchema = z.object({
   title: text("Title")
@@ -70,8 +68,10 @@ export const categorySchema = z.object({
  */
 export const firstFieldErrors = (error: z.ZodError): Record<string, string> => {
   const result: Record<string, string> = {};
-  for (const [field, messages] of Object.entries(error.flatten().fieldErrors)) {
-    if (messages?.[0]) result[field] = messages[0];
+  for (const issue of error.issues) {
+    const field = String(issue.path[0] ?? "");
+    // Issues arrive in rule order, so the first one per field wins.
+    if (field && !(field in result)) result[field] = issue.message;
   }
   return result;
 };

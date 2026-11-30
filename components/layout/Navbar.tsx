@@ -1,11 +1,11 @@
-import { signOut } from '@/auth'
 import { getSessionWithRole } from '@/lib/admin'
-import { BadgePlus, LayoutList, LogOut } from 'lucide-react'
+import { BadgePlus, LayoutList } from 'lucide-react'
 import Link from 'next/link'
 import React from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import NavLink from './NavLink'
 import SignInButton from './SignInButton'
+import SignOutButton from './SignOutButton'
 import ThemeToggle from './ThemeToggle'
 
 /**
@@ -54,17 +54,7 @@ const Navbar = async () => {
 
           {session?.user ? (
             <>
-              <form
-                action={async () => {
-                  'use server'
-                  await signOut({ redirectTo: '/' })
-                }}
-              >
-                <button type="submit" className="nav-link hover:!text-destructive">
-                  <LogOut className="size-5 sm:hidden" aria-hidden="true" />
-                  <span className="sr-only sm:not-sr-only">Log out</span>
-                </button>
-              </form>
+              <SignOutButton />
 
               <Link
                 href={`/user/${session.id}`}

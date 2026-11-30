@@ -35,7 +35,7 @@ const toSlug = (title: string, prefix: string) =>
 
 /** Turn a ZodError into the single message most useful to the user. */
 const firstZodMessage = (error: z.ZodError) =>
-  error.errors[0]?.message ?? "Please check your inputs and try again";
+  error.issues[0]?.message ?? "Please check your inputs and try again";
 
 export const createNews = async (
   // Supplied by `useActionState` as the previous state. Unused here — every

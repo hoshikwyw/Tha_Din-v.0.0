@@ -26,7 +26,7 @@ const CategoryForm = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const { notifySuccess, notifyError } = useFormFeedback();
+  const { notifyPending, notifySuccess, notifyError } = useFormFeedback();
   const router = useRouter();
 
   const handleFormSubmit = async (
@@ -41,10 +41,17 @@ const CategoryForm = () => {
 
       setErrors({});
 
-      const result = await createCategory(prevState, formData);
+      const pendingId = notifyPending("Creating category…");
+      let result: ActionResponse;
+      try {
+        result = await createCategory(prevState, formData);
+      } catch {
+        notifyError("Could not create the category", "Check your connection and try again.", pendingId);
+        return { ...prevState, error: "Request failed", status: "ERROR" };
+      }
 
       if (result.status === "SUCCESS") {
-        notifySuccess("Category created");
+        notifySuccess("Category created", pendingId);
         // Clear for the next entry and put the cursor back in the first
         // field — adding several categories in a row is the common case.
         setTitle("");
@@ -52,7 +59,7 @@ const CategoryForm = () => {
         document.getElementById("category-title")?.focus();
         router.refresh();
       } else {
-        notifyError(result.error || "Failed to create category");
+        notifyError("Could not create the category", result.error || undefined, pendingId);
       }
 
       return result;
@@ -65,10 +72,10 @@ const CategoryForm = () => {
             .getElementById(fieldErrors.title ? "category-title" : "category-description")
             ?.focus(),
         );
-        notifyError("Please fix the highlighted fields and try again");
+        notifyError("Check the form", "Please fix the highlighted fields and try again.");
         return { ...prevState, error: "Validation failed", status: "ERROR" };
       }
-      notifyError("An unexpected error occurred");
+      notifyError("Something went wrong", "An unexpected error occurred.");
       return {
         ...prevState,
         error: "An unexpected error occurred",
