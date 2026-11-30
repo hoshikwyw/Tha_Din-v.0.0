@@ -854,6 +854,23 @@
     padding: 8px !important;
 }
 
+/*
+ * The story editor takes its surface, text and border colours from the site's
+ * own tokens. Its built-in dark theme is a blue-black that matched nothing
+ * else on the page, and because its theme is switched from JavaScript it
+ * flashed white in dark mode until the page finished loading. Reading the
+ * tokens means it is right from the first paint and follows the theme toggle.
+ */
+.w-md-editor,
+.w-md-editor .wmde-markdown-var,
+.w-md-editor.wmde-markdown-var {
+    --color-canvas-default: hsl(var(--surface)) !important;
+    --color-fg-default: hsl(var(--ink)) !important;
+    --color-border-default: hsl(var(--border)) !important;
+    --md-editor-background-color: hsl(var(--surface)) !important;
+    --md-editor-box-shadow-color: hsl(var(--border)) !important;
+}
+
 /* The markdown editor is a fixed-width island on small screens otherwise. */
 .w-md-editor {
     max-width: 100%;

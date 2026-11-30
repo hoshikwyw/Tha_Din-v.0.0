@@ -275,6 +275,7 @@ const CategoryRow = ({
           variant="ghost"
           size="icon"
           aria-label={`Edit ${name}`}
+          title="Edit"
           onClick={() => setIsEditing(true)}
         >
           <Pencil aria-hidden="true" />
@@ -286,6 +287,7 @@ const CategoryRow = ({
             variant="ghost"
             size="icon"
             aria-label={`Move stories out of ${name}`}
+          title="Move stories to another category"
             onClick={() => setIsMoving(true)}
           >
             <ArrowRightLeft aria-hidden="true" />
@@ -298,6 +300,7 @@ const CategoryRow = ({
             size="icon"
             className="text-destructive hover:text-destructive"
             aria-label={`Delete ${name}`}
+          title="Delete"
             onClick={() => dialogRef.current?.showModal()}
           >
             <Trash2 aria-hidden="true" />
