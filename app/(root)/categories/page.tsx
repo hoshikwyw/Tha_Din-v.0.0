@@ -61,7 +61,13 @@ const CategoriesPage = async () => {
             ) : (
               <ul className="grid gap-3">
                 {categories.map((category) => (
-                  <CategoryRow key={category._id} category={category} />
+                  <CategoryRow
+                    key={category._id}
+                    category={category}
+                    others={categories
+                      .filter((other) => other._id !== category._id)
+                      .map((other) => ({ _id: other._id, title: other.title }))}
+                  />
                 ))}
               </ul>
             )}

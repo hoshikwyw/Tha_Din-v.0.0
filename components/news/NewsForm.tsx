@@ -52,7 +52,7 @@ const FIELD_ORDER = ["title", "description", "category", "image", "pitch"] as co
 const HINTS = {
     description: "One or two sentences. Shown on cards and in search results.",
     image: "JPG, PNG, GIF or WebP, up to 5 MB. A 16:9 photo works best.",
-    pitch: "Markdown is supported.",
+    pitch: "Markdown is supported. Images need an https:// address.",
 }
 
 const formatBytes = (bytes: number) =>

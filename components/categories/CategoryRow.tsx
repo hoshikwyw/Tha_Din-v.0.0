@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Pencil, Trash2, X } from "lucide-react";
+import { ArrowRightLeft, Check, Pencil, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useRef, useState } from "react";
 
@@ -8,10 +8,17 @@ import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import FormField, { fieldA11y } from "@/components/shared/FormField";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { useFormFeedback } from "@/hooks/use-form-feedback";
-import { deleteCategory, updateCategory } from "@/lib/actions";
+import { deleteCategory, moveCategoryStories, updateCategory } from "@/lib/actions";
 import {
   CATEGORY_DESCRIPTION_MAX,
   CATEGORY_TITLE_MAX,
@@ -32,12 +39,21 @@ export type AdminCategory = {
  * Editing happens in the row rather than on a separate page — a category is
  * two short fields, and staying in the list keeps the others in view.
  */
-const CategoryRow = ({ category }: { category: AdminCategory }) => {
+const CategoryRow = ({
+  category,
+  others,
+}: {
+  category: AdminCategory;
+  /** Every other category — the possible destinations when moving stories. */
+  others: { _id: string; title: string | null }[];
+}) => {
   const [isEditing, setIsEditing] = useState(false);
+  const [isMoving, setIsMoving] = useState(false);
+  const [moveTarget, setMoveTarget] = useState("");
   const [title, setTitle] = useState(category.title ?? "");
   const [description, setDescription] = useState(category.description ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState<"save" | "delete" | null>(null);
+  const [busy, setBusy] = useState<"save" | "delete" | "move" | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const { notifyPending, notifySuccess, notifyError } = useFormFeedback();
   const router = useRouter();
@@ -47,6 +63,8 @@ const CategoryRow = ({ category }: { category: AdminCategory }) => {
   // Ids must be unique on the page, and every row has the same fields.
   const titleId = `category-${category._id}-title`;
   const descriptionId = `category-${category._id}-description`;
+  const moveId = `category-${category._id}-move`;
+  const storyWord = category.storyCount === 1 ? "story" : "stories";
 
   const cancelEdit = () => {
     setTitle(category.title ?? "");
@@ -86,6 +104,30 @@ const CategoryRow = ({ category }: { category: AdminCategory }) => {
       }
     } catch {
       notifyError("Could not save this category", "Check your connection and try again.", pendingId);
+    }
+    setBusy(null);
+  };
+
+  const handleMove = async () => {
+    if (!moveTarget) return;
+    const targetName = others.find((other) => other._id === moveTarget)?.title ?? "the other category";
+
+    setBusy("move");
+    const pendingId = notifyPending(`Moving ${category.storyCount} ${storyWord}…`);
+    try {
+      const result = await moveCategoryStories(category._id, moveTarget);
+
+      if (result.status === "SUCCESS") {
+        notifySuccess(`Moved to ${targetName}`, pendingId);
+        setIsMoving(false);
+        setMoveTarget("");
+      } else {
+        notifyError("Could not move the stories", result.error || undefined, pendingId);
+      }
+      // Refresh either way: a failure part-way through still changed counts.
+      router.refresh();
+    } catch {
+      notifyError("Could not move the stories", "Check your connection and try again.", pendingId);
     }
     setBusy(null);
   };
@@ -176,11 +218,55 @@ const CategoryRow = ({ category }: { category: AdminCategory }) => {
           </p>
         )}
         <p className="mt-2 text-[13px] text-black-100">
-          {category.storyCount} {category.storyCount === 1 ? "story" : "stories"}
+          {category.storyCount} {storyWord}
           {/* Says why there is no delete button, rather than showing a
               disabled one with no explanation. */}
-          {inUse && " · in use, so it cannot be deleted"}
+          {inUse && " · move them out to delete this category"}
         </p>
+
+        {isMoving && (
+          <div className="mt-3 grid gap-2">
+            <label htmlFor={moveId} className="text-[13px] font-semibold text-black">
+              Move {category.storyCount} {storyWord} to
+            </label>
+            <Select value={moveTarget} onValueChange={setMoveTarget} disabled={busy !== null}>
+              <SelectTrigger id={moveId}>
+                <SelectValue placeholder="Choose a category" />
+              </SelectTrigger>
+              <SelectContent>
+                {others.map((other) => (
+                  <SelectItem key={other._id} value={other._id}>
+                    {other.title ?? "Untitled"}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={busy !== null}
+                onClick={() => {
+                  setIsMoving(false);
+                  setMoveTarget("");
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={!moveTarget || busy !== null}
+                aria-busy={busy === "move"}
+                onClick={handleMove}
+              >
+                {busy === "move" ? <Spinner /> : <ArrowRightLeft aria-hidden="true" />}
+                {busy === "move" ? "Moving…" : "Move stories"}
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="flex shrink-0 items-center gap-1">
@@ -193,6 +279,18 @@ const CategoryRow = ({ category }: { category: AdminCategory }) => {
         >
           <Pencil aria-hidden="true" />
         </Button>
+        {/* Only when there is something to move and somewhere to move it. */}
+        {inUse && others.length > 0 && !isMoving && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={`Move stories out of ${name}`}
+            onClick={() => setIsMoving(true)}
+          >
+            <ArrowRightLeft aria-hidden="true" />
+          </Button>
+        )}
         {!inUse && (
           <Button
             type="button"

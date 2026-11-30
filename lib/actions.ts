@@ -250,12 +250,21 @@ export const deleteNews = async (id: string): Promise<ActionResponse> => {
       { id: story._id },
     );
 
+    // A story edited in the Studio and not yet published has a second copy
+    // stored as `drafts.<id>`. Left behind, it would sit in the Studio as an
+    // orphan that can be published straight back into existence.
+    const draftId = `drafts.${story._id}`;
+    const hasDraft = await writeClient
+      .withConfig({ perspective: "raw" })
+      .fetch<boolean>(`defined(*[_id == $draftId][0]._id)`, { draftId });
+
     const transaction = writeClient.transaction();
     for (const playlistId of playlistIds) {
       transaction.patch(playlistId, (patch) =>
         patch.unset([`select[_ref=="${story._id}"]`]),
       );
     }
+    if (hasDraft) transaction.delete(draftId);
     transaction.delete(story._id);
     await transaction.commit();
 
@@ -429,6 +438,72 @@ export const updateCategory = async (
 
     return parseServerActionResponse({
       error: "Could not save this category. Please try again.",
+      status: "ERROR",
+    });
+  }
+};
+
+/** Stories re-filed per transaction, to stay well inside Sanity's size limit. */
+const MOVE_BATCH_SIZE = 100;
+
+/**
+ * Move every story in one category to another. This is how a category that is
+ * still in use gets emptied so it can be deleted, without opening each story.
+ */
+export const moveCategoryStories = async (
+  fromId: string,
+  toId: string,
+): Promise<ActionResponse & { moved?: number }> => {
+  const session = await requireAdmin();
+  if (!session) return parseServerActionResponse(UNAUTHORIZED);
+
+  try {
+    if (!isDocumentId(fromId) || !isDocumentId(toId) || fromId === toId) {
+      return parseServerActionResponse({
+        error: "Choose a different category to move the stories to.",
+        status: "ERROR",
+      });
+    }
+
+    // Both ends must be real categories — the target id comes from the client.
+    const found = await writeClient.fetch<number>(
+      `count(*[_type == "category" && _id in [$fromId, $toId]])`,
+      { fromId, toId },
+    );
+    if (found !== 2) {
+      return parseServerActionResponse({
+        error: "One of these categories no longer exists.",
+        status: "ERROR",
+      });
+    }
+
+    const storyIds = await writeClient.fetch<string[]>(
+      `*[_type == "news" && category._ref == $fromId]._id`,
+      { fromId },
+    );
+
+    for (let index = 0; index < storyIds.length; index += MOVE_BATCH_SIZE) {
+      const transaction = writeClient.transaction();
+      for (const storyId of storyIds.slice(index, index + MOVE_BATCH_SIZE)) {
+        transaction.patch(storyId, (patch) =>
+          patch.set({ category: { _type: "reference", _ref: toId } }),
+        );
+      }
+      await transaction.commit();
+    }
+
+    revalidateCategories();
+
+    return parseServerActionResponse({
+      error: "",
+      status: "SUCCESS",
+      moved: storyIds.length,
+    });
+  } catch (error) {
+    console.error("[moveCategoryStories] failed", error);
+
+    return parseServerActionResponse({
+      error: "Could not move the stories. Some may have moved — check the counts and try again.",
       status: "ERROR",
     });
   }

@@ -21,6 +21,41 @@ import NewsCard, { NewsCardType } from "@/components/news/NewsCard";
 
 const md = markdownit();
 
+/**
+ * What survives from the story's markdown once it is rendered to HTML.
+ *
+ * The defaults drop <img> entirely, so pictures written into a story never
+ * appeared. They are allowed now, on these terms:
+ *  - https only. No `data:` (can smuggle in huge or scriptable payloads) and
+ *    no `http:` (blocked as mixed content on an https page anyway).
+ *  - only `src`, `alt` and `title` are kept from what the author wrote.
+ *  - lazy-loaded, and fetched without a Referer header, so the site hosting an
+ *    image does not learn which article a reader was on.
+ * A reader's browser still contacts that other site to fetch the picture —
+ * that is inherent to showing an image hosted elsewhere.
+ */
+const ARTICLE_HTML: sanitizeHtml.IOptions = {
+  allowedTags: [...sanitizeHtml.defaults.allowedTags, "img"],
+  allowedAttributes: {
+    ...sanitizeHtml.defaults.allowedAttributes,
+    img: ["src", "alt", "title", "loading", "decoding", "referrerpolicy"],
+  },
+  allowedSchemesByTag: { img: ["https"] },
+  // `//host/pic.jpg` would otherwise slip past the https-only rule above.
+  allowProtocolRelative: false,
+  transformTags: {
+    img: (tagName, attribs) => ({
+      tagName,
+      attribs: {
+        ...attribs,
+        loading: "lazy",
+        decoding: "async",
+        referrerpolicy: "no-referrer",
+      },
+    }),
+  },
+};
+
 /** Average adult reading speed for on-screen prose. */
 const WORDS_PER_MINUTE = 200;
 
@@ -91,7 +126,7 @@ const NewsDetailPage = async ({
   if (!post) return notFound();
 
   const suggestPosts = playlist?.select ?? [];
-  const parsedContent = sanitizeHtml(md.render(post?.pitch || ""));
+  const parsedContent = sanitizeHtml(md.render(post?.pitch || ""), ARTICLE_HTML);
   // 16:9 to match how it renders — the old 600x600 square was being letterboxed.
   const thumbnail = resolveImageUrl(post.image, { width: 1200, height: 675 });
   const ogImage = ogImageFor(post.image);

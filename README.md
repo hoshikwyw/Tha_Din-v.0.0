@@ -12,7 +12,7 @@ A news and content platform built with [Next.js 16](https://nextjs.org), [Sanity
 - **Monitoring:** Sentry
 - **Validation:** Zod 4
 - **Toasts:** [Ding](https://ding.yusufcengiz.dev/), wrapped by `hooks/use-form-feedback.ts`
-- **Runtime:** Node.js 24 (set in `package.json` `engines`)
+- **Runtime:** Node.js 26 (set in `package.json` `engines`)
 
 ## Getting Started
 
