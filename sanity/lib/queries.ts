@@ -57,6 +57,7 @@ export const  NEWS_BY_ID_QUERY = defineQuery(`*[_type == "news" && _id == $id][0
         title,
         slug,
         _createdAt,
+        _updatedAt,
         author->{
             _id, name, username, image, bio
         },

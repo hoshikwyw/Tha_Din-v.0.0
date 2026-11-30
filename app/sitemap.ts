@@ -9,9 +9,8 @@ import {
 } from "@/sanity/lib/queries";
 
 /**
- * The result types are declared locally rather than inferred: `sanity typegen`
- * only regenerates on `npm run typegen` (wired to predev/prebuild), so a newly
- * added query is untyped until that runs.
+ * Declared locally and kept deliberately loose: the fetches below sit in a
+ * try/catch that falls back to empty lists, which needs plain array types.
  */
 type SitemapDoc = { _id: string; _updatedAt: string };
 type SitemapCategory = { slug?: { current?: string | null } | null };

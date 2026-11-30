@@ -62,6 +62,7 @@ export async function generateMetadata({
       siteName: siteConfig.name,
       locale: siteConfig.locale,
       publishedTime: post._createdAt,
+      modifiedTime: post._updatedAt,
       authors: post.author?.name ? [post.author.name] : undefined,
       images: image ? [{ url: image, width: 1200, height: 630, alt: post.title ?? "" }] : undefined,
     },
@@ -98,16 +99,14 @@ const NewsDetailPage = async ({
   const minutes = readingMinutes(post.pitch || "");
 
   // NewsArticle structured data — what makes an article eligible for Google
-  // News and rich results. `dateModified` reuses `_createdAt` because the
-  // GROQ query does not select `_updatedAt`; adding a field there would
-  // invalidate the generated query types until `npm run typegen` reruns.
+  // News and rich results.
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     headline: post.title,
     description: post.description,
     datePublished: post._createdAt,
-    dateModified: post._createdAt,
+    dateModified: post._updatedAt,
     mainEntityOfPage: { "@type": "WebPage", "@id": absoluteUrl(`/news/${id}`) },
     ...(ogImage ? { image: [ogImage] } : {}),
     ...(post.author?.name

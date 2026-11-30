@@ -1,16 +1,18 @@
 # Tha Din
 
-A news and content platform built with [Next.js 15](https://nextjs.org), [Sanity CMS](https://www.sanity.io/), and TypeScript. Users can browse news articles, explore curated playlists, and view author profiles.
+A news and content platform built with [Next.js 16](https://nextjs.org), [Sanity CMS](https://www.sanity.io/), and TypeScript. Users can browse news articles, explore curated playlists, and view author profiles.
 
 ## Tech Stack
 
-- **Framework:** Next.js 15 (App Router) with React 19
-- **CMS:** Sanity v3 with live content and TypeGen
+- **Framework:** Next.js 16 (App Router, Turbopack) with React 19
+- **CMS:** Sanity v6 with live content and TypeGen (typed GROQ queries)
 - **Auth:** NextAuth v5 (beta)
 - **Styling:** Tailwind CSS, Radix UI, `class-variance-authority`
 - **Content:** Markdown rendering via `@uiw/react-md-editor` and `markdown-it`
 - **Monitoring:** Sentry
-- **Validation:** Zod
+- **Validation:** Zod 4
+- **Toasts:** [Ding](https://ding.yusufcengiz.dev/), wrapped by `hooks/use-form-feedback.ts`
+- **Runtime:** Node.js 24 (set in `package.json` `engines`)
 
 ## Getting Started
 
@@ -37,16 +39,27 @@ AUTH_SECRET=
 AUTH_GITHUB_ID=
 AUTH_GITHUB_SECRET=
 
+# Who may publish stories and manage categories. One email, or several
+# separated by commas. If unset, nobody is an admin.
+ADMIN_GMAIL=
+
+# Public address of the site, used for canonical URLs, the sitemap and social
+# previews. Optional on Vercel, which supplies its production domain.
+NEXT_PUBLIC_SITE_URL=
+
 SENTRY_AUTH_TOKEN=
 ```
+
+Never commit real values for any of these. `SENTRY_AUTH_TOKEN` in particular
+belongs only in `.env.local` and in the hosting provider's settings.
 
 ## Scripts
 
 - `npm run dev` — start the dev server (runs Sanity typegen first)
 - `npm run build` — production build (runs Sanity typegen first)
 - `npm run start` — start the production server
-- `npm run lint` — lint the project
-- `npm run typegen` — extract Sanity schema and regenerate TypeScript types
+- `npm run lint` — lint the project with ESLint (no longer runs as part of the build)
+- `npm run typegen` — extract the Sanity schema and regenerate `sanity/types.ts`, including a result type for every query in `sanity/lib/queries.ts`
 
 ## Project Structure
 
@@ -56,12 +69,12 @@ app/
   api/            # Route handlers
   studio/         # Embedded Sanity Studio
 components/
-  layout/         # Site chrome: Navbar, ThemeToggle, SignInButton, RouteProgress
+  layout/         # Site chrome: Navbar, Footer, ThemeToggle, sign in/out, AppToaster, RouteProgress
   news/           # News feature: cards, filters, search, form, view counter
   categories/     # Category management form
-  shared/         # Cross-feature building blocks (image fallback, link pending)
+  shared/         # Cross-feature building blocks (image fallback, empty state, form field)
   ui/             # shadcn/ui primitives
-hooks/            # Client hooks (toast, form feedback)
+hooks/            # Client hooks (toast feedback for every action)
 sanity/
   schemaTypes/    # Content schemas: author, news, category, playlist
   lib/            # Sanity client, queries, fetchers, image/category helpers
