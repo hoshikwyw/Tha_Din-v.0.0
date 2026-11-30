@@ -257,6 +257,33 @@
         @apply flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1;
     }
 
+    /* ---------- footer ---------- */
+
+    /* Intro, then two link groups. Stacked on a phone, where the two groups
+       still sit side by side. */
+    .footer-grid {
+        @apply max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10
+               grid grid-cols-2 gap-x-6 gap-y-8
+               md:grid-cols-[minmax(0,1fr)_10rem_10rem];
+    }
+
+    .footer-grid > :first-child {
+        @apply col-span-2 md:col-span-1;
+    }
+
+    .footer-heading {
+        @apply eyebrow text-black;
+    }
+
+    .footer-list {
+        @apply mt-3 grid gap-1;
+    }
+
+    .footer-link {
+        @apply inline-flex items-center gap-1 min-h-8 text-sm text-black-100
+               transition-colors duration-150 hover:text-black;
+    }
+
     /* ---------- navigation ---------- */
 
     .nav-link {

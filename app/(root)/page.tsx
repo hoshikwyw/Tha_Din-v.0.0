@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SearchX } from "lucide-react";
+import { FolderGit2, SearchX, Video } from "lucide-react";
 import NewsCard, { NewsCardType } from "@/components/news/NewsCard";
 import NewsFilters, { type FilterCategory } from "@/components/news/NewsFilters";
 import Pagination from "@/components/news/Pagination";
@@ -175,7 +175,22 @@ export default async function Home({
         <div className="masthead">
           <div className="min-w-0">
             <p className="tag">
-              {query ? "Search" : category ? "Category" : siteConfig.name}
+              {query ? (
+                "Search"
+              ) : category ? (
+                "Category"
+              ) : (
+                // The name in Burmese and what it means, rather than the
+                // name again right under the logo. Letter-spacing is turned
+                // off for the Burmese: spacing out its stacked characters
+                // breaks how they are drawn.
+                <>
+                  <span lang="my" className="text-[13px] normal-case tracking-normal">
+                    မှတ်တမ်း
+                  </span>{" "}
+                  · a log
+                </>
+              )}
             </p>
             <h1 className="heading">
               {isFiltered ? filterHeading : "Vlogs & project notes"}
@@ -197,7 +212,7 @@ export default async function Home({
             {listHeading}
           </h2>
           <p className="filter-count">
-            {total} {total === 1 ? "post" : "posts"}
+            {total} {total === 1 ? kindNoun.slice(0, -1) : kindNoun}
           </p>
         </div>
 
@@ -240,7 +255,15 @@ export default async function Home({
         ) : (
           <EmptyState
             className="mt-6"
-            icon={<SearchX className="size-6" />}
+            icon={
+              isFiltered ? (
+                <SearchX className="size-6" />
+              ) : kind === "vlog" ? (
+                <Video className="size-6" />
+              ) : (
+                <FolderGit2 className="size-6" />
+              )
+            }
             title={isFiltered ? "Nothing found" : "Nothing here yet"}
             description={
               query

@@ -6,7 +6,6 @@ import Link from 'next/link'
 import React from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import NavLink from './NavLink'
-import SignInButton from './SignInButton'
 import SignOutButton from './SignOutButton'
 import ThemeToggle from './ThemeToggle'
 
@@ -45,8 +44,8 @@ const Navbar = async () => {
           {/* The two sections are tabs on the home page as well, so on a
               phone, where space is short, only About is kept up here. */}
           <div className="hidden md:contents">
-            <NavLink href="/vlogs" label="Vlogs" icon={<Video className="size-5" />} />
-            <NavLink href="/projects" label="Projects" icon={<FolderGit2 className="size-5" />} />
+            <NavLink href="/vlogs" kind="vlog" label="Vlogs" icon={<Video className="size-5" />} />
+            <NavLink href="/projects" kind="project" label="Projects" icon={<FolderGit2 className="size-5" />} />
             {/* An ordinary link, not a NavLink: it leaves the site. The arrow
                 says so before the click. */}
             {portfolioUrl && (
@@ -94,9 +93,7 @@ const Navbar = async () => {
                 </Avatar>
               </Link>
             </>
-          ) : (
-            <SignInButton />
-          )}
+          ) : null}
         </div>
       </nav>
     </header>
