@@ -4,6 +4,7 @@ import { SearchX } from "lucide-react";
 import NewsCard, { NewsCardType } from "@/components/news/NewsCard";
 import NewsFilters, { type FilterCategory } from "@/components/news/NewsFilters";
 import Pagination from "@/components/news/Pagination";
+import KindTabs from "@/components/news/KindTabs";
 import SearchForm from "@/components/news/SearchForm";
 import EmptyState from "@/components/shared/EmptyState";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import {
   buildFilterHref,
   DEFAULT_SORT,
   PAGE_SIZE,
+  parseKind,
   parsePage,
   parseSort,
   toSearchPattern,
@@ -28,6 +30,7 @@ import {
 type HomeSearchParams = {
   query?: string;
   category?: string;
+  kind?: string;
   sort?: string;
   page?: string;
 };
@@ -37,7 +40,8 @@ export async function generateMetadata({
 }: {
   searchParams: Promise<HomeSearchParams>;
 }): Promise<Metadata> {
-  const { query, category, sort, page: rawPage } = await searchParams;
+  const { query, category, kind: rawKind, sort, page: rawPage } = await searchParams;
+  const kind = parseKind(rawKind);
   const activeSort = parseSort(sort);
   const page = parsePage(rawPage);
   // Later pages are distinct content, so each is its own canonical URL and
@@ -58,14 +62,27 @@ export async function generateMetadata({
   // the same set is not — it points its canonical at the default ordering so
   // the two orderings don't compete as duplicates.
   const canonicalPath = buildFilterHref(
-    { category, sort: DEFAULT_SORT },
+    { category, kind, sort: DEFAULT_SORT },
     { sort: DEFAULT_SORT, page },
   );
+  const kindTitle = kind === "vlog" ? "Vlogs" : kind === "project" ? "Projects" : null;
 
   if (category) {
     return {
-      title: `${category.replace(/-/g, " ")}${pageSuffix}`,
-      description: `The latest ${category.replace(/-/g, " ")} stories on ${siteConfig.name}.`,
+      title: `${category.replace(/-/g, " ")}${kindTitle ? ` ${kindTitle.toLowerCase()}` : ""}${pageSuffix}`,
+      description: `The latest ${category.replace(/-/g, " ")} posts on ${siteConfig.name}.`,
+      alternates: { canonical: absoluteUrl(canonicalPath) },
+      robots: { index: activeSort === DEFAULT_SORT, follow: true },
+    };
+  }
+
+  if (kindTitle) {
+    return {
+      title: `${kindTitle}${pageSuffix}`,
+      description:
+        kind === "vlog"
+          ? `Every vlog on ${siteConfig.name}.`
+          : `Write-ups of the projects on ${siteConfig.name}.`,
       alternates: { canonical: absoluteUrl(canonicalPath) },
       robots: { index: activeSort === DEFAULT_SORT, follow: true },
     };
@@ -86,12 +103,13 @@ export default async function Home({
 }: {
   searchParams: Promise<HomeSearchParams>;
 }) {
-  const { query, category, sort, page: rawPage } = await searchParams;
+  const { query, category, kind: rawKind, sort, page: rawPage } = await searchParams;
+  const kind = parseKind(rawKind);
   const activeSort = parseSort(sort);
   const page = parsePage(rawPage);
   const start = (page - 1) * PAGE_SIZE;
 
-  const active: ActiveFilters = { query, category, sort: activeSort };
+  const active: ActiveFilters = { query, category, kind, sort: activeSort };
 
   const [{ data }, categories] = await Promise.all([
     sanityFetch({
@@ -103,6 +121,7 @@ export default async function Home({
         // `null` rather than `undefined`: the GROQ filter tests `defined($category)`,
         // and an absent param would be a missing-parameter error.
         category: category || null,
+        kind: kind ?? null,
         start,
         end: start + PAGE_SIZE,
       },
@@ -121,6 +140,8 @@ export default async function Home({
     (item) => item.slug?.current === category,
   );
 
+  // A kind on its own keeps the full home header: Vlogs and Projects are
+  // sections of the site, not a narrowed-down search.
   const isFiltered = Boolean(query || category);
 
   // Shown as the page <h1> while a search or category is active, so the
@@ -130,11 +151,12 @@ export default async function Home({
     : (activeCategory?.title ?? category?.replace(/-/g, " ") ?? "");
 
   // Under a "Search results for…" header, "Latest stories" read oddly.
+  const kindNoun = kind === "vlog" ? "vlogs" : kind === "project" ? "projects" : "posts";
   const listHeading = query
     ? "Results"
     : activeSort === "popular"
-      ? "Most read"
-      : "Latest stories";
+      ? `Most viewed ${kindNoun}`
+      : `Latest ${kindNoun}`;
 
   // The lead-story layout needs a grid underneath it to read as a feature;
   // with one or two results it would just be an oversized card. Search results
@@ -165,7 +187,7 @@ export default async function Home({
               </p>
             )}
           </div>
-          <SearchForm query={query ?? ""} category={category} sort={activeSort} />
+          <SearchForm query={query ?? ""} category={category} kind={kind} sort={activeSort} />
         </div>
       </section>
 
@@ -175,9 +197,11 @@ export default async function Home({
             {listHeading}
           </h2>
           <p className="filter-count">
-            {total} {total === 1 ? "story" : "stories"}
+            {total} {total === 1 ? "post" : "posts"}
           </p>
         </div>
+
+        <KindTabs active={active} />
 
         <NewsFilters categories={categories ?? []} active={active} />
 
@@ -217,18 +241,22 @@ export default async function Home({
           <EmptyState
             className="mt-6"
             icon={<SearchX className="size-6" />}
-            title="No stories found"
+            title={isFiltered ? "Nothing found" : "Nothing here yet"}
             description={
               query
                 ? `Nothing matches "${query}"${category ? " in this category" : ""}. Check the spelling or try a broader term.`
                 : category
-                  ? "There are no stories in this category yet."
-                  : "No stories have been published yet. Check back soon."
+                  ? "There is nothing in this category yet."
+                  : kind === "vlog"
+                    ? "No vlogs have been posted yet."
+                    : kind === "project"
+                      ? "No projects have been posted yet."
+                  : "Nothing has been posted yet. Check back soon."
             }
             action={
-              isFiltered ? (
+              isFiltered || kind ? (
                 <Button asChild variant="outline">
-                  <Link href="/">Clear filters</Link>
+                  <Link href="/">{isFiltered ? "Clear filters" : "Show all posts"}</Link>
                 </Button>
               ) : undefined
             }

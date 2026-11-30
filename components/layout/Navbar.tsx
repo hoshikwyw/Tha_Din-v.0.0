@@ -41,7 +41,7 @@ const Navbar = async () => {
             <>
               <NavLink
                 href="/news/create"
-                label="Create"
+                label="New post"
                 icon={<BadgePlus className="size-5" />}
               />
               <NavLink

@@ -6,8 +6,9 @@ import { defineQuery } from "next-sanity";
  * `defineQuery` strings must stay static for `sanity typegen` to derive result
  * types from them.
  *
- * Both share the same filter: optional full-text search, plus an optional
- * category slug.
+ * Both share the same filter: optional full-text search, an optional category
+ * slug, and an optional kind (vlog or project). A post saved before kinds
+ * existed has none and counts as a project.
  *
  * Each returns `{ total, items }`: the count of everything that matches, and
  * one page of it (`$start...$end`). The home page used to fetch every story
@@ -24,10 +25,12 @@ export const NEWS_LATEST_QUERY =
     "total": count(*[_type == 'news' && defined(slug.current)
       && (!defined($search) || title match $search || description match $search || category->title match $search || author->name match $search)
       && (!defined($category) || category->slug.current == $category)
+      && (!defined($kind) || kind == $kind || ($kind == 'project' && !defined(kind)))
     ]),
     "items": *[_type == 'news' && defined(slug.current)
       && (!defined($search) || title match $search || description match $search || category->title match $search || author->name match $search)
       && (!defined($category) || category->slug.current == $category)
+      && (!defined($kind) || kind == $kind || ($kind == 'project' && !defined(kind)))
     ] | order(_createdAt desc) [$start...$end] {
         _id,
         title,
@@ -51,10 +54,12 @@ export const NEWS_POPULAR_QUERY =
     "total": count(*[_type == 'news' && defined(slug.current)
       && (!defined($search) || title match $search || description match $search || category->title match $search || author->name match $search)
       && (!defined($category) || category->slug.current == $category)
+      && (!defined($kind) || kind == $kind || ($kind == 'project' && !defined(kind)))
     ]),
     "items": *[_type == 'news' && defined(slug.current)
       && (!defined($search) || title match $search || description match $search || category->title match $search || author->name match $search)
       && (!defined($category) || category->slug.current == $category)
+      && (!defined($kind) || kind == $kind || ($kind == 'project' && !defined(kind)))
     ] | order(coalesce(views, 0) desc, _createdAt desc) [$start...$end] {
         _id,
         title,

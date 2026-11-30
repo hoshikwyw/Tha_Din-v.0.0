@@ -41,16 +41,16 @@ const UserNews = async ({ id, page = 1, isOwner = false, canCreate = false }: Us
         return (
             <EmptyState
                 icon={<Newspaper className="size-6" />}
-                title="No stories yet"
+                title="Nothing posted yet"
                 description={
                     isOwner
-                        ? "Stories you publish will appear here."
+                        ? "Vlogs and projects you publish will appear here."
                         : "This author hasn't published anything yet."
                 }
                 action={
                     canCreate ? (
                         <Button asChild>
-                            <Link href="/news/create">Write a story</Link>
+                            <Link href="/news/create">New post</Link>
                         </Button>
                     ) : undefined
                 }

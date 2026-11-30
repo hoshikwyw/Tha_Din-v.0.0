@@ -2,15 +2,17 @@ import React from 'react'
 import Form from 'next/form'
 import SearchFormReset from './SearchFormReset'
 import { Search } from 'lucide-react'
-import { DEFAULT_SORT, MAX_QUERY_LENGTH, type SortValue } from '@/lib/news-filters'
+import { DEFAULT_SORT, MAX_QUERY_LENGTH, type KindValue, type SortValue } from '@/lib/news-filters'
 
 const SearchForm = ({
   query,
   category,
+  kind,
   sort = DEFAULT_SORT,
 }: {
   query: string
   category?: string
+  kind?: KindValue
   sort?: SortValue
 }) => {
   return (
@@ -24,6 +26,7 @@ const SearchForm = ({
         category and sort would be dropped the moment you searched — while the
         filter links preserve the search term. These keep it symmetric.
       */}
+      {kind && <input type="hidden" name="kind" value={kind} />}
       {category && <input type="hidden" name="category" value={category} />}
       {sort !== DEFAULT_SORT && <input type="hidden" name="sort" value={sort} />}
 

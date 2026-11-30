@@ -20,13 +20,13 @@ const DeleteStoryButton = ({ id, title }: { id: string; title: string }) => {
 
   const handleDelete = async () => {
     setIsDeleting(true);
-    const pendingId = notifyPending("Deleting story…");
+    const pendingId = notifyPending("Deleting post…");
 
     try {
       const result = await deleteNews(id);
 
       if (result.status === "SUCCESS") {
-        notifySuccess("Story deleted", pendingId);
+        notifySuccess("Post deleted", pendingId);
         dialogRef.current?.close();
         // `replace`, not `push`: Back should not return to a deleted story.
         router.replace("/");
@@ -34,9 +34,9 @@ const DeleteStoryButton = ({ id, title }: { id: string; title: string }) => {
         return;
       }
 
-      notifyError("Could not delete this story", result.error || undefined, pendingId);
+      notifyError("Could not delete this post", result.error || undefined, pendingId);
     } catch {
-      notifyError("Could not delete this story", "Check your connection and try again.", pendingId);
+      notifyError("Could not delete this post", "Check your connection and try again.", pendingId);
     }
 
     setIsDeleting(false);
@@ -58,8 +58,8 @@ const DeleteStoryButton = ({ id, title }: { id: string; title: string }) => {
       <ConfirmDialog
         dialogRef={dialogRef}
         id="delete-story"
-        title="Delete this story?"
-        confirmLabel="Delete story"
+        title="Delete this post?"
+        confirmLabel="Delete post"
         busyLabel="Deleting…"
         busy={isDeleting}
         onConfirm={handleDelete}

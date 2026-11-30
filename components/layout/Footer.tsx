@@ -3,8 +3,8 @@ import Link from "next/link";
 import { siteConfig } from "@/lib/site";
 
 const FOOTER_LINKS = [
-  { href: "/", label: "Latest" },
-  { href: "/?sort=popular", label: "Most read" },
+  { href: "/?kind=vlog", label: "Vlogs" },
+  { href: "/?kind=project", label: "Projects" },
   // A plain anchor to the top of the page; long articles end a long way down.
   { href: "#top", label: "Back to top" },
 ] as const;

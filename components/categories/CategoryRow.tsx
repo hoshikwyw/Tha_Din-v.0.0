@@ -64,7 +64,7 @@ const CategoryRow = ({
   const titleId = `category-${category._id}-title`;
   const descriptionId = `category-${category._id}-description`;
   const moveId = `category-${category._id}-move`;
-  const storyWord = category.storyCount === 1 ? "story" : "stories";
+  const storyWord = category.storyCount === 1 ? "post" : "posts";
 
   const cancelEdit = () => {
     setTitle(category.title ?? "");
@@ -122,12 +122,12 @@ const CategoryRow = ({
         setIsMoving(false);
         setMoveTarget("");
       } else {
-        notifyError("Could not move the stories", result.error || undefined, pendingId);
+        notifyError("Could not move the posts", result.error || undefined, pendingId);
       }
       // Refresh either way: a failure part-way through still changed counts.
       router.refresh();
     } catch {
-      notifyError("Could not move the stories", "Check your connection and try again.", pendingId);
+      notifyError("Could not move the posts", "Check your connection and try again.", pendingId);
     }
     setBusy(null);
   };
@@ -262,7 +262,7 @@ const CategoryRow = ({
                 onClick={handleMove}
               >
                 {busy === "move" ? <Spinner /> : <ArrowRightLeft aria-hidden="true" />}
-                {busy === "move" ? "Moving…" : "Move stories"}
+                {busy === "move" ? "Moving…" : "Move posts"}
               </Button>
             </div>
           </div>
@@ -286,8 +286,8 @@ const CategoryRow = ({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={`Move stories out of ${name}`}
-          title="Move stories to another category"
+            aria-label={`Move posts out of ${name}`}
+          title="Move posts to another category"
             onClick={() => setIsMoving(true)}
           >
             <ArrowRightLeft aria-hidden="true" />
@@ -318,7 +318,7 @@ const CategoryRow = ({
         onConfirm={handleDelete}
       >
         <strong className="font-semibold text-black">{name}</strong> will be removed
-        from the filters. No stories use it. This cannot be undone.
+        from the filters. No posts use it. This cannot be undone.
       </ConfirmDialog>
     </li>
   );

@@ -15,7 +15,7 @@ const StoryAdminActions = async ({ id, title }: { id: string; title: string }) =
   if (!isAdmin) return null;
 
   return (
-    <div className="story-admin" role="group" aria-label="Manage this story">
+    <div className="story-admin" role="group" aria-label="Manage this post">
       <Button asChild variant="outline" size="sm">
         <Link href={`/news/${id}/edit`}>
           <Pencil aria-hidden="true" />

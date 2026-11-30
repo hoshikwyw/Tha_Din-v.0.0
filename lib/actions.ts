@@ -120,7 +120,7 @@ export const createNews = async (
     throw error;
   }
 
-  const slug = toSlug(values.title, "story");
+  const slug = toSlug(values.title, "post");
 
   try {
     // A vlog may have no cover of its own; it borrows the video's thumbnail.
@@ -165,7 +165,7 @@ export const createNews = async (
     console.error("[createNews] failed", error);
 
     return parseServerActionResponse({
-      error: "Could not publish this news item. Please try again.",
+      error: "Could not publish this post. Please try again.",
       status: "ERROR",
     });
   }
@@ -230,7 +230,7 @@ export const updateNews = async (
     const story = await findStory(id);
     if (!story) {
       return parseServerActionResponse({
-        error: "This story no longer exists.",
+        error: "This post no longer exists.",
         status: "ERROR",
       });
     }
@@ -286,7 +286,7 @@ export const deleteNews = async (id: string): Promise<ActionResponse> => {
     const story = await findStory(id);
     if (!story) {
       return parseServerActionResponse({
-        error: "This story no longer exists.",
+        error: "This post no longer exists.",
         status: "ERROR",
       });
     }
@@ -335,7 +335,7 @@ export const deleteNews = async (id: string): Promise<ActionResponse> => {
     console.error("[deleteNews] failed", error);
 
     return parseServerActionResponse({
-      error: "Could not delete this story. Please try again.",
+      error: "Could not delete this post. Please try again.",
       status: "ERROR",
     });
   }
@@ -510,7 +510,7 @@ export const moveCategoryStories = async (
   try {
     if (!isDocumentId(fromId) || !isDocumentId(toId) || fromId === toId) {
       return parseServerActionResponse({
-        error: "Choose a different category to move the stories to.",
+        error: "Choose a different category to move the posts to.",
         status: "ERROR",
       });
     }
@@ -553,7 +553,7 @@ export const moveCategoryStories = async (
     console.error("[moveCategoryStories] failed", error);
 
     return parseServerActionResponse({
-      error: "Could not move the stories. Some may have moved — check the counts and try again.",
+      error: "Could not move the posts. Some may have moved — check the counts and try again.",
       status: "ERROR",
     });
   }
@@ -587,7 +587,7 @@ export const deleteCategory = async (id: string): Promise<ActionResponse> => {
     // so one that is still in use is never deleted out from under them.
     if (category.storyCount > 0) {
       return parseServerActionResponse({
-        error: `${category.storyCount} ${category.storyCount === 1 ? "story still uses" : "stories still use"} this category. Move them to another category first.`,
+        error: `${category.storyCount} ${category.storyCount === 1 ? "post still uses" : "posts still use"} this category. Move them to another category first.`,
         status: "ERROR",
       });
     }

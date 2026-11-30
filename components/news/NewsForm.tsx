@@ -203,8 +203,8 @@ const NewsForm = ({
 
             // Uploading the image makes this the slowest action on the site,
             // so it gets a spinner toast that turns into the result.
-            const failTitle = story ? "Could not save your changes" : "Could not publish this story"
-            const pendingId = notifyPending(story ? "Saving changes…" : "Publishing your story…")
+            const failTitle = story ? "Could not save your changes" : "Could not publish this post"
+            const pendingId = notifyPending(story ? "Saving changes…" : "Publishing…")
             let result: ActionResponse
             try {
                 result = story
@@ -216,7 +216,7 @@ const NewsForm = ({
             }
 
             if (result.status === "SUCCESS") {
-                notifySuccess(story ? "Changes saved" : "Story published", pendingId)
+                notifySuccess(story ? "Changes saved" : "Published", pendingId)
                 router.push(`/news/${result._id}`)
                 // The article page may be cached in the browser from before the edit.
                 if (story) router.refresh()
@@ -522,7 +522,7 @@ const NewsForm = ({
             </FormField>
 
             {/* The Sanity field is still named `pitch`. */}
-            <FormField id="pitch" label="Story" hint={HINTS.pitch} error={errors.pitch}>
+            <FormField id="pitch" label={kind === "vlog" ? "Notes" : "Write-up"} hint={HINTS.pitch} error={errors.pitch}>
                 <div data-color-mode={colorMode} data-invalid={errors.pitch ? "true" : undefined}>
                     <MDEditor
                         value={pitch}
@@ -534,7 +534,9 @@ const NewsForm = ({
                         height={340}
                         textareaProps={{
                             id: "pitch",
-                            placeholder: "Write the full story here",
+                            placeholder: kind === "vlog"
+                                ? "What the video covers, links you mention, a short transcript…"
+                                : "What it is, why you built it, how it works and what you learned",
                             ...fieldA11y("pitch", errors.pitch, HINTS.pitch),
                         }}
                         previewOptions={{
@@ -570,7 +572,7 @@ const NewsForm = ({
                         </>
                     ) : (
                         <>
-                            Publish story
+                            Publish
                             <Send aria-hidden="true" />
                         </>
                     )}

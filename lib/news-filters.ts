@@ -2,7 +2,7 @@
  * URL contract for the news list filters, defined in one place so the page,
  * the filter bar and the metadata all agree on it.
  *
- *   /?query=...&category=<slug>&sort=popular&page=2
+ *   /?kind=vlog&query=...&category=<slug>&sort=popular&page=2
  *
  * The default sort is deliberately omitted from the URL: `/` and `/?sort=latest`
  * would otherwise be two URLs for identical content.
@@ -32,9 +32,23 @@ export const parsePage = (value?: string | null): number => {
   return Number.isInteger(page) && page > 0 ? page : 1;
 };
 
+/** The feed can show everything, or just one kind of post. */
+export const KIND_OPTIONS = [
+  { value: null, label: "All" },
+  { value: "vlog", label: "Vlogs" },
+  { value: "project", label: "Projects" },
+] as const;
+
+export type KindValue = "vlog" | "project";
+
+/** Anything other than the two known kinds means "all". */
+export const parseKind = (value?: string | null): KindValue | undefined =>
+  value === "vlog" || value === "project" ? value : undefined;
+
 export type ActiveFilters = {
   query?: string;
   category?: string;
+  kind?: KindValue;
   sort: SortValue;
 };
 
@@ -43,7 +57,7 @@ export type ActiveFilters = {
  * compose rather than replace one another, so switching sort keeps the selected
  * category and any search term.
  *
- * Pass `category: null` to clear the category.
+ * Pass `category: null` to clear the category, `kind: null` to show all kinds.
  *
  * The page number is only ever written when asked for explicitly: changing the
  * category or sort always starts again from the first page, otherwise you
@@ -51,13 +65,20 @@ export type ActiveFilters = {
  */
 export const buildFilterHref = (
   active: ActiveFilters,
-  patch: { category?: string | null; sort?: SortValue; page?: number } = {},
+  patch: {
+    category?: string | null;
+    kind?: KindValue | null;
+    sort?: SortValue;
+    page?: number;
+  } = {},
 ): string => {
   const category =
     patch.category !== undefined ? patch.category : active.category;
   const sort = patch.sort !== undefined ? patch.sort : active.sort;
+  const kind = patch.kind !== undefined ? patch.kind : active.kind;
 
   const params = new URLSearchParams();
+  if (kind) params.set("kind", kind);
   if (active.query) params.set("query", active.query);
   if (category) params.set("category", category);
   if (sort !== DEFAULT_SORT) params.set("sort", sort);

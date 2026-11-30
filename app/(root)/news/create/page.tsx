@@ -10,7 +10,7 @@ import { CATEGORIES_QUERY } from '@/sanity/lib/queries'
 
 // Admin-only screen: keep it out of search results entirely.
 export const metadata: Metadata = {
-    title: 'Create News',
+    title: 'New post',
     robots: { index: false, follow: false },
 }
 
@@ -29,7 +29,7 @@ const CreateNewsPage = async () => {
     <>
         <section className="page-header page-header--compact page-header--narrow">
             <p className="tag">Admin</p>
-            <h1 className="heading">Write a story</h1>
+            <h1 className="heading">New post</h1>
             <p className="sub-heading">
                 It is published as soon as you submit, so give it a final read first.
             </p>
@@ -40,7 +40,7 @@ const CreateNewsPage = async () => {
             <div className="form-notice" role="status">
                 <p>
                     <strong className="font-semibold text-black">No categories exist yet.</strong>{" "}
-                    Every story needs one.
+                    Every post needs one.
                 </p>
                 <Button asChild variant="outline" size="sm" className="shrink-0">
                     <Link href="/categories">Create a category</Link>

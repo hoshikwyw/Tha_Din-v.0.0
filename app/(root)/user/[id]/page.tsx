@@ -29,7 +29,7 @@ export async function generateMetadata({
   }
 
   const name = user.name ?? user.username ?? 'Author'
-  const description = user.bio || `Stories written by ${name} on ${siteConfig.name}.`
+  const description = user.bio || `Vlogs and projects by ${name} on ${siteConfig.name}.`
 
   return {
     title: page > 1 ? `${name} — page ${page}` : name,
@@ -87,7 +87,7 @@ const UserProfilePage = async ({ params, searchParams }: ProfileProps) => {
 
       <section className="section_container" aria-labelledby="profile-stories-heading">
         <h2 id="profile-stories-heading" className="text-30-bold mb-6">
-          {isOwner ? 'Your stories' : 'Stories'}
+          {isOwner ? 'Your posts' : 'Posts'}
         </h2>
         {/* Keyed by page so the skeleton shows again when moving between
             pages, instead of the old page sitting there until the new one

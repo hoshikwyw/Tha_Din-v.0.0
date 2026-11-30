@@ -83,7 +83,7 @@ const NewsFilters = ({
       <div
         className="filter-group"
         role="group"
-        aria-label="Sort stories"
+        aria-label="Sort posts"
       >
         {SORT_OPTIONS.map((option) => {
           const Icon = SORT_ICONS[option.value];

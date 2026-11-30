@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function Loading() {
   return (
     <div role="status" aria-live="polite">
-      <span className="sr-only">Loading stories…</span>
+      <span className="sr-only">Loading posts…</span>
 
       <section className="page-header">
         <div className="masthead">

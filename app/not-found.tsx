@@ -18,7 +18,7 @@ export default function NotFound() {
         <p className="eyebrow text-secondary">404</p>
         <h1 className="heading mt-4">This page doesn&apos;t exist</h1>
         <p className="sub-heading mx-auto">
-          The link may be out of date, or the story may have been moved.
+          The link may be out of date, or the post may have been moved.
         </p>
 
         <Button asChild className="mt-8">

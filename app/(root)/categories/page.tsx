@@ -32,7 +32,7 @@ const CategoriesPage = async () => {
         <p className="tag">Admin</p>
         <h1 className="heading">Manage categories</h1>
         <p className="sub-heading">
-          Categories group stories and power the filters on the home page.
+          Categories group your posts and power the filters on the home page.
         </p>
       </section>
       <section className="section_container">
@@ -56,7 +56,7 @@ const CategoriesPage = async () => {
               <EmptyState
                 icon={<Tags className="size-6" />}
                 title="No categories yet"
-                description="Add your first category with the form to start organising stories."
+                description="Add your first category with the form to start organising posts."
               />
             ) : (
               <ul className="grid gap-3">

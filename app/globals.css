@@ -319,6 +319,24 @@
 
     /* ---------- filters ---------- */
 
+    /* All / Vlogs / Projects: underlined tabs, the primary way to slice the
+       feed. Runs edge to edge on a phone so three tabs always fit. */
+    .kind-tabs {
+        @apply mt-4 flex gap-1 border-b border-border
+               -mx-4 px-4 sm:mx-0 sm:px-0;
+    }
+
+    .kind-tab {
+        @apply relative inline-flex items-center gap-2 min-h-11 px-3 -mb-px
+               border-b-2 border-transparent
+               text-sm font-medium text-black-100
+               transition-colors duration-150 hover:text-black;
+    }
+
+    .kind-tab--active {
+        @apply border-secondary font-semibold text-black;
+    }
+
     /* Categories on the left, sort on the right; stacked on a phone. */
     .filter-bar {
         @apply mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6;

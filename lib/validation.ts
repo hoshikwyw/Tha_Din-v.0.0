@@ -78,7 +78,7 @@ const postFields = {
     .max(DESCRIPTION_MAX, `Summary must be ${DESCRIPTION_MAX} characters or fewer`),
   category: text("Category").min(1, "Please select a category"),
   image: imageSchema.optional(),
-  pitch: text("Story").trim().min(10, "The story must be at least 10 characters"),
+  pitch: text("Details").trim().min(10, "Please write at least 10 characters"),
   // Vlog
   youtubeUrl: z.string().trim().max(300, "That link is too long").optional(),
   // Project

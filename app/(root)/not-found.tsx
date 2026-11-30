@@ -11,7 +11,7 @@ export default function NotFound() {
       <p className="tag">404</p>
       <h1 className="heading">This page doesn&apos;t exist</h1>
       <p className="sub-heading !max-w-xl">
-        The story you&apos;re looking for may have been moved or removed.
+        The post you&apos;re looking for may have been moved or removed.
       </p>
 
       <Button asChild className="mt-8">

@@ -11,7 +11,7 @@ import { youtubeThumbnail } from '@/lib/youtube'
 
 // Admin-only screen: keep it out of search results entirely.
 export const metadata: Metadata = {
-    title: 'Edit story',
+    title: 'Edit post',
     robots: { index: false, follow: false },
 }
 
@@ -37,7 +37,7 @@ const EditNewsPage = async ({ params }: { params: Promise<{ id: string }> }) => 
         <>
             <section className="page-header page-header--compact page-header--narrow">
                 <p className="tag">Admin</p>
-                <h1 className="heading">Edit story</h1>
+                <h1 className="heading">Edit post</h1>
                 <p className="sub-heading">
                     Changes go live as soon as you save.
                 </p>

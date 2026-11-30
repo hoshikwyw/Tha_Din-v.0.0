@@ -83,7 +83,7 @@ export async function generateMetadata({
   const post = await getNewsById(id);
 
   if (!post) {
-    return { title: "Story not found", robots: { index: false, follow: false } };
+    return { title: "Post not found", robots: { index: false, follow: false } };
   }
 
   const url = absoluteUrl(`/news/${id}`);
@@ -256,7 +256,7 @@ const NewsDetailPage = async ({
           {/* Streams in separately: checking the session must not hold up the
               article for the readers who are not admins, which is nearly all. */}
           <Suspense fallback={null}>
-            <StoryAdminActions id={id} title={post.title ?? "This story"} />
+            <StoryAdminActions id={id} title={post.title ?? "This post"} />
           </Suspense>
         </header>
 
@@ -360,7 +360,7 @@ const NewsDetailPage = async ({
               </p>
             </div>
             <Button asChild variant="outline" size="sm" className="shrink-0">
-              <Link href={`/user/${post.author._id}`}>All stories</Link>
+              <Link href={`/user/${post.author._id}`}>All posts</Link>
             </Button>
           </aside>
         )}
@@ -371,7 +371,7 @@ const NewsDetailPage = async ({
         <div className="more-stories">
           <section className="section_container" aria-labelledby="more-stories-heading">
             <h2 id="more-stories-heading" className="text-26-semibold">
-              More stories
+              More to watch and read
             </h2>
             <ul className="mt-6 card_grid">
               {suggestPosts.map((suggested: NewsCardType) => (
