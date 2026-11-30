@@ -9,7 +9,7 @@ import ImageWithFallback from "@/components/shared/ImageWithFallback";
 import { Button } from "@/components/ui/button";
 import { getSessionWithRole } from "@/lib/admin";
 import { absoluteUrl, siteConfig } from "@/lib/site";
-import { getAbout } from "@/sanity/lib/fetchers";
+import { getAbout, getOwnerLinks } from "@/sanity/lib/fetchers";
 import { safeLink, supportLabel } from "@/lib/support";
 import SupportCard from "@/components/shared/SupportCard";
 
@@ -37,16 +37,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const AboutPage = async () => {
-  const [{ owner, vlogCount, projectCount, latest }, { isAdmin }] = await Promise.all([
+  const [{ owner, vlogCount, projectCount, latest }, { isAdmin }, links] = await Promise.all([
     getAbout(),
     getSessionWithRole(),
+    getOwnerLinks(),
   ]);
 
   const name = owner?.name ?? owner?.username ?? siteConfig.name;
   const aboutHtml = owner?.about ? sanitizeHtml(md.render(owner.about)) : "";
   const youtube = safeLink(owner?.youtubeUrl);
-  const website = safeLink(owner?.websiteUrl);
-  const support = safeLink(owner?.supportUrl);
+  // Includes the default from lib/site.ts when the Studio field is empty.
+  const website = links.portfolioUrl;
+  const support = links.supportUrl;
+  const hasQr = Boolean(links.supportQrUrl);
 
   const stats = [
     { label: vlogCount === 1 ? "Vlog" : "Vlogs", value: vlogCount, href: "/?kind=vlog" },
@@ -73,7 +76,7 @@ const AboutPage = async () => {
           </div>
         </div>
 
-        {(owner?.username || youtube || website || support) && (
+        {(owner?.username || youtube || website || support || hasQr) && (
           <div className="mt-6 flex flex-wrap gap-2">
             {owner?.username && (
               <Button asChild variant="outline" size="sm">
@@ -103,13 +106,22 @@ const AboutPage = async () => {
                 </a>
               </Button>
             )}
-            {support && (
+            {support ? (
               <Button asChild size="sm">
                 <a href={support} target="_blank" rel="noopener noreferrer sponsored">
                   <Coffee aria-hidden="true" />
                   {supportLabel(support)}
                 </a>
               </Button>
+            ) : (
+              hasQr && (
+                <Button asChild size="sm">
+                  <a href="#support">
+                    <Coffee aria-hidden="true" />
+                    Buy me a coffee
+                  </a>
+                </Button>
+              )
             )}
           </div>
         )}
@@ -136,7 +148,7 @@ const AboutPage = async () => {
 
             {/* Only the owner sees this. It is the one piece of the page that
                 is edited in the Studio rather than on the site. */}
-            {isAdmin && (!aboutHtml || !website || !support) && (
+            {isAdmin && (!aboutHtml || (!support && !hasQr)) && (
               <p className="form-hint mt-4">
                 Only you can see this note. Still to set up in the{" "}
                 <Link href="/studio" className="font-semibold text-secondary underline underline-offset-4">
@@ -145,8 +157,7 @@ const AboutPage = async () => {
                 under Authors → your profile:{" "}
                 {[
                   !aboutHtml && "your About me text",
-                  !website && "your Portfolio website",
-                  !support && "your Support link",
+                  !support && !hasQr && "your Support QR code (or a Support link)",
                 ]
                   .filter(Boolean)
                   .join(", ")}
@@ -154,7 +165,7 @@ const AboutPage = async () => {
               </p>
             )}
 
-            <SupportCard className="mt-8" />
+            <SupportCard id="support" className="mt-8 scroll-mt-24" />
           </div>
 
           <ul className="about-stats">

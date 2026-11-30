@@ -586,6 +586,34 @@
                bg-secondary/15 text-secondary;
     }
 
+    .support-qr_thumb {
+        @apply relative shrink-0 self-center overflow-hidden rounded-lg
+               border border-border p-1.5
+               transition-transform duration-150 ease-snap hover:scale-[1.03];
+        /* Literal white, not the theme's surface colour (which is dark in
+           dark mode): a QR code needs a light background to scan, and the
+           label under it is dark to match. */
+        background-color: #fff;
+    }
+
+    .support-qr_img {
+        @apply block size-28 object-contain;
+    }
+
+    .support-qr_hint {
+        @apply mt-1 flex items-center justify-center gap-1
+               text-[11px] font-semibold text-[#14151A];
+    }
+
+    .support-qr_dialog {
+        @apply max-w-sm;
+    }
+
+    .support-qr_frame {
+        @apply mx-auto mt-5 w-full max-w-64 rounded-xl border border-border p-3;
+        background-color: #fff;
+    }
+
     /* Directly under the support card when there is one, so the two read
        as a pair rather than as two separate endings. */
     .support-card + .author-card {

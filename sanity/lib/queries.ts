@@ -152,6 +152,8 @@ export const ABOUT_QUERY = defineQuery(`{
     websiteUrl,
     supportUrl,
     supportNote,
+    supportQr,
+    supportQrCaption,
     "postCount": count(*[_type == "news" && author._ref == ^._id])
   } | order(postCount desc, _id asc)[0],
   "vlogCount": count(*[_type == "news" && defined(slug.current) && kind == "vlog"]),
@@ -228,6 +230,8 @@ export const OWNER_LINKS_QUERY = defineQuery(`*[_type == "author"]{
   websiteUrl,
   supportUrl,
   supportNote,
+  supportQr,
+  supportQrCaption,
   "postCount": count(*[_type == "news" && author._ref == ^._id])
 } | order(postCount desc, _id asc)[0]`);
 

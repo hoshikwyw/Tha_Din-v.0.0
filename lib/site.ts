@@ -33,6 +33,13 @@ export const siteConfig = {
   description:
     "Vlogs and write-ups of the projects I build: what I made, how it works and what I learned.",
   url: resolveSiteUrl(),
+  /**
+   * The owner's portfolio. Used for the "Portfolio" links in the navbar and
+   * footer and on the About page. A "Portfolio website" set on the author
+   * profile in the Studio takes its place, so it can be changed later
+   * without touching the code.
+   */
+  portfolioUrl: "https://kayv-portfolio-vintage-version.vercel.app/",
   locale: "en_US",
 } as const;
 

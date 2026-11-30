@@ -139,6 +139,14 @@ export type Author = {
   youtubeUrl?: string;
   websiteUrl?: string;
   supportUrl?: string;
+  supportQr?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+  supportQrCaption?: string;
   supportNote?: string;
 };
 
@@ -465,7 +473,7 @@ export type AUTHOR_BY_GITHUB_ID_QUERY_RESULT = {
 
 // Source: sanity/lib/queries.ts
 // Variable: ABOUT_QUERY
-// Query: {  "owner": *[_type == "author"]{    _id,    name,    username,    image,    bio,    about,    youtubeUrl,    websiteUrl,    supportUrl,    supportNote,    "postCount": count(*[_type == "news" && author._ref == ^._id])  } | order(postCount desc, _id asc)[0],  "vlogCount": count(*[_type == "news" && defined(slug.current) && kind == "vlog"]),  "projectCount": count(*[_type == "news" && defined(slug.current) && kind != "vlog"]),  "latest": *[_type == "news" && defined(slug.current)] | order(_createdAt desc)[0...6] {    _id,    title,    slug,    _createdAt,    views,    description,    image,    kind,    youtubeUrl,    category->{ _id, title, slug }  }}
+// Query: {  "owner": *[_type == "author"]{    _id,    name,    username,    image,    bio,    about,    youtubeUrl,    websiteUrl,    supportUrl,    supportNote,    supportQr,    supportQrCaption,    "postCount": count(*[_type == "news" && author._ref == ^._id])  } | order(postCount desc, _id asc)[0],  "vlogCount": count(*[_type == "news" && defined(slug.current) && kind == "vlog"]),  "projectCount": count(*[_type == "news" && defined(slug.current) && kind != "vlog"]),  "latest": *[_type == "news" && defined(slug.current)] | order(_createdAt desc)[0...6] {    _id,    title,    slug,    _createdAt,    views,    description,    image,    kind,    youtubeUrl,    category->{ _id, title, slug }  }}
 export type ABOUT_QUERY_RESULT = {
   owner: {
     _id: string;
@@ -478,6 +486,14 @@ export type ABOUT_QUERY_RESULT = {
     websiteUrl: string | null;
     supportUrl: string | null;
     supportNote: string | null;
+    supportQr: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+    supportQrCaption: string | null;
     postCount: number;
   } | null;
   vlogCount: number;
@@ -602,12 +618,20 @@ export type CATEGORIES_ADMIN_QUERY_RESULT = Array<{
 
 // Source: sanity/lib/queries.ts
 // Variable: OWNER_LINKS_QUERY
-// Query: *[_type == "author"]{  _id,  websiteUrl,  supportUrl,  supportNote,  "postCount": count(*[_type == "news" && author._ref == ^._id])} | order(postCount desc, _id asc)[0]
+// Query: *[_type == "author"]{  _id,  websiteUrl,  supportUrl,  supportNote,  supportQr,  supportQrCaption,  "postCount": count(*[_type == "news" && author._ref == ^._id])} | order(postCount desc, _id asc)[0]
 export type OWNER_LINKS_QUERY_RESULT = {
   _id: string;
   websiteUrl: string | null;
   supportUrl: string | null;
   supportNote: string | null;
+  supportQr: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  supportQrCaption: string | null;
   postCount: number;
 } | null;
 
@@ -629,12 +653,12 @@ declare global {
     '*[_type == "news" && _id == $id][0]{\n        _id,\n        title,\n        description,\n        pitch,\n        image,\n        kind,\n        youtubeUrl,\n        techStack,\n        demoUrl,\n        repoUrl,\n        "categoryId": category._ref\n    }': NEWS_EDIT_QUERY_RESULT;
     '\n    *[_type == "news" && _id == $id][0]{\n        _id, views\n    }\n': NEWS_VIEWS_QUERY_RESULT;
     '\n    *[_type == "author" && id == $id][0]{\n        _id,\n        id,\n        name,\n        username,\n        image,\n        bio\n    }\n': AUTHOR_BY_GITHUB_ID_QUERY_RESULT;
-    '{\n  "owner": *[_type == "author"]{\n    _id,\n    name,\n    username,\n    image,\n    bio,\n    about,\n    youtubeUrl,\n    websiteUrl,\n    supportUrl,\n    supportNote,\n    "postCount": count(*[_type == "news" && author._ref == ^._id])\n  } | order(postCount desc, _id asc)[0],\n  "vlogCount": count(*[_type == "news" && defined(slug.current) && kind == "vlog"]),\n  "projectCount": count(*[_type == "news" && defined(slug.current) && kind != "vlog"]),\n  "latest": *[_type == "news" && defined(slug.current)] | order(_createdAt desc)[0...6] {\n    _id,\n    title,\n    slug,\n    _createdAt,\n    views,\n    description,\n    image,\n    kind,\n    youtubeUrl,\n    category->{ _id, title, slug }\n  }\n}': ABOUT_QUERY_RESULT;
+    '{\n  "owner": *[_type == "author"]{\n    _id,\n    name,\n    username,\n    image,\n    bio,\n    about,\n    youtubeUrl,\n    websiteUrl,\n    supportUrl,\n    supportNote,\n    supportQr,\n    supportQrCaption,\n    "postCount": count(*[_type == "news" && author._ref == ^._id])\n  } | order(postCount desc, _id asc)[0],\n  "vlogCount": count(*[_type == "news" && defined(slug.current) && kind == "vlog"]),\n  "projectCount": count(*[_type == "news" && defined(slug.current) && kind != "vlog"]),\n  "latest": *[_type == "news" && defined(slug.current)] | order(_createdAt desc)[0...6] {\n    _id,\n    title,\n    slug,\n    _createdAt,\n    views,\n    description,\n    image,\n    kind,\n    youtubeUrl,\n    category->{ _id, title, slug }\n  }\n}': ABOUT_QUERY_RESULT;
     '{\n  "sameCategory": *[_type == "news" && defined(slug.current) && _id != $id\n      && defined($categoryId) && category._ref == $categoryId\n    ] | order(_createdAt desc)[0...3] {\n    _id, title, slug, _createdAt, views, description, image, kind, youtubeUrl,\n    category->{ _id, title, slug }\n  },\n  "latest": *[_type == "news" && defined(slug.current) && _id != $id]\n    | order(_createdAt desc)[0...6] {\n    _id, title, slug, _createdAt, views, description, image, kind, youtubeUrl,\n    category->{ _id, title, slug }\n  }\n}': RELATED_POSTS_QUERY_RESULT;
     '*[_type == "news" && defined(slug.current)]\n  | order(_createdAt desc)[0...30] {\n  _id,\n  title,\n  description,\n  kind,\n  _createdAt,\n  "category": category->title\n}': FEED_QUERY_RESULT;
     '*[_type == "category"] | order(title asc) {\n  _id,\n  title,\n  slug,\n  description\n}': CATEGORIES_QUERY_RESULT;
     '*[_type == "category"] | order(title asc) {\n  _id,\n  title,\n  description,\n  "storyCount": count(*[_type == "news" && category._ref == ^._id])\n}': CATEGORIES_ADMIN_QUERY_RESULT;
-    '*[_type == "author"]{\n  _id,\n  websiteUrl,\n  supportUrl,\n  supportNote,\n  "postCount": count(*[_type == "news" && author._ref == ^._id])\n} | order(postCount desc, _id asc)[0]': OWNER_LINKS_QUERY_RESULT;
+    '*[_type == "author"]{\n  _id,\n  websiteUrl,\n  supportUrl,\n  supportNote,\n  supportQr,\n  supportQrCaption,\n  "postCount": count(*[_type == "news" && author._ref == ^._id])\n} | order(postCount desc, _id asc)[0]': OWNER_LINKS_QUERY_RESULT;
     '*[_type == "news" && defined(slug.current)] | order(_updatedAt desc) {\n  _id,\n  kind,\n  _updatedAt\n}': NEWS_SITEMAP_QUERY_RESULT;
   }
 }

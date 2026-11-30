@@ -19,7 +19,7 @@ const FOOTER_LINKS = [
  * second route back to the main lists.
  */
 const Footer = async () => {
-  const { portfolioUrl, supportUrl } = await getOwnerLinks();
+  const { portfolioUrl, supportUrl, supportQrUrl } = await getOwnerLinks();
 
   return (
   <footer className="mt-auto border-t border-border bg-white">
@@ -52,12 +52,22 @@ const Footer = async () => {
               </a>
             </li>
           )}
-          {supportUrl && (
+          {supportUrl ? (
             <li>
               <a href={supportUrl} target="_blank" rel="noopener noreferrer sponsored" className="nav-link !px-3">
                 {supportLabel(supportUrl)}
               </a>
             </li>
+          ) : (
+            // With only a QR code there is nowhere to send people off to, so
+            // the link goes to the code on the About page.
+            supportQrUrl && (
+              <li>
+                <Link href="/about#support" className="nav-link !px-3">
+                  Buy me a coffee
+                </Link>
+              </li>
+            )
           )}
         </ul>
       </nav>

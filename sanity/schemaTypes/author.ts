@@ -57,6 +57,20 @@ export const author = defineType({
                 'Your Buy Me a Coffee, Ko-fi, GitHub Sponsors or similar page. Leave empty to show no support links at all.',
         }),
         defineField({
+            name: 'supportQr',
+            title: 'Support QR code',
+            type: 'image',
+            description:
+                'A payment QR code (KBZPay, a bank app, PayPal…) that readers can scan. Upload the QR on its own, square, with no extra border. Leave empty to show none.',
+        }),
+        defineField({
+            name: 'supportQrCaption',
+            title: 'Support QR caption',
+            type: 'string',
+            description:
+                'Shown under the QR so people know they have the right one, e.g. "KBZPay · Khaing Wut Yi Win".',
+        }),
+        defineField({
             name: 'supportNote',
             title: 'Support note',
             type: 'text',
