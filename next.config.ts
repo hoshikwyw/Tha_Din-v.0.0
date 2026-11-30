@@ -29,6 +29,8 @@ const nextConfig: NextConfig = {
       { source: "/projects", destination: "/?kind=project", permanent: true },
       // Admin screens moved with the rest of the old /news addresses.
       { source: "/news", destination: "/", permanent: true },
+      // One author now: every old profile address is the About page.
+      { source: "/user/:id", destination: "/about", permanent: true },
       { source: "/news/create", destination: "/posts/new", permanent: true },
       { source: "/news/:id/edit", destination: "/posts/:id/edit", permanent: true },
     ];

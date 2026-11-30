@@ -135,6 +135,9 @@ export type Author = {
   email?: string;
   image?: string;
   bio?: string;
+  about?: Markdown;
+  youtubeUrl?: string;
+  websiteUrl?: string;
 };
 
 export type SanityReleaseMetadata = {
@@ -459,33 +462,31 @@ export type AUTHOR_BY_GITHUB_ID_QUERY_RESULT = {
 } | null;
 
 // Source: sanity/lib/queries.ts
-// Variable: AUTHOR_BY_ID_QUERY
-// Query: *[_type == "author" && _id == $id][0]{        _id,        id,        name,        username,        image,        bio    }
-export type AUTHOR_BY_ID_QUERY_RESULT = {
-  _id: string;
-  id: number | null;
-  name: string | null;
-  username: string | null;
-  image: string | null;
-  bio: string | null;
-} | null;
-
-// Source: sanity/lib/queries.ts
-// Variable: NEWS_BY_AUTHOR_QUERY
-// Query: {  "total": count(*[_type == 'news' && author._ref == $id]),  "items": *[_type == 'news' && author._ref == $id] | order(_createdAt desc) [$start...$end] {    _id,    title,    slug,    _createdAt,    author->{        _id, name, image, bio    },    views,    description,    image,    kind,    youtubeUrl,    category->{ _id, title, slug }  }}
-export type NEWS_BY_AUTHOR_QUERY_RESULT = {
-  total: number;
-  items: Array<{
+// Variable: ABOUT_QUERY
+// Query: {  "owner": *[_type == "author"]{    _id,    name,    username,    image,    bio,    about,    youtubeUrl,    websiteUrl,    "postCount": count(*[_type == "news" && author._ref == ^._id])  } | order(postCount desc, _id asc)[0],  "vlogCount": count(*[_type == "news" && defined(slug.current) && kind == "vlog"]),  "projectCount": count(*[_type == "news" && defined(slug.current) && kind != "vlog"]),  "latest": *[_type == "news" && defined(slug.current)] | order(_createdAt desc)[0...6] {    _id,    title,    slug,    _createdAt,    views,    description,    image,    kind,    youtubeUrl,    category->{ _id, title, slug }  }}
+export type ABOUT_QUERY_RESULT = {
+  owner: {
+    _id: string;
+    name: string | null;
+    username: string | null;
+    image: string | null;
+    bio: string | null;
+    about: Markdown | null;
+    youtubeUrl: string | null;
+    websiteUrl: string | null;
+    postCount: number;
+  } | null;
+  vlogCount: number;
+  projectCount: number;
+  latest: Array<{
     _id: string;
     title: string | null;
-    slug: Slug | null;
+    slug: {
+      _type: "slug";
+      current: string;
+      source?: string;
+    };
     _createdAt: string;
-    author: {
-      _id: string;
-      name: string | null;
-      image: string | null;
-      bio: string | null;
-    } | null;
     views: number | null;
     description: string | null;
     image: {
@@ -573,14 +574,6 @@ export type NEWS_SITEMAP_QUERY_RESULT = Array<{
   _updatedAt: string;
 }>;
 
-// Source: sanity/lib/queries.ts
-// Variable: AUTHORS_SITEMAP_QUERY
-// Query: *[_type == "author"] | order(_updatedAt desc) {  _id,  _updatedAt}
-export type AUTHORS_SITEMAP_QUERY_RESULT = Array<{
-  _id: string;
-  _updatedAt: string;
-}>;
-
 // Query TypeMap
 declare global {
   interface SanityQueries {
@@ -590,13 +583,11 @@ declare global {
     '*[_type == "news" && _id == $id][0]{\n        _id,\n        title,\n        description,\n        pitch,\n        image,\n        kind,\n        youtubeUrl,\n        techStack,\n        demoUrl,\n        repoUrl,\n        "categoryId": category._ref\n    }': NEWS_EDIT_QUERY_RESULT;
     '\n    *[_type == "news" && _id == $id][0]{\n        _id, views\n    }\n': NEWS_VIEWS_QUERY_RESULT;
     '\n    *[_type == "author" && id == $id][0]{\n        _id,\n        id,\n        name,\n        username,\n        image,\n        bio\n    }\n': AUTHOR_BY_GITHUB_ID_QUERY_RESULT;
-    '\n    *[_type == "author" && _id == $id][0]{\n        _id,\n        id,\n        name,\n        username,\n        image,\n        bio\n    }\n': AUTHOR_BY_ID_QUERY_RESULT;
-    "{\n  \"total\": count(*[_type == 'news' && author._ref == $id]),\n  \"items\": *[_type == 'news' && author._ref == $id] | order(_createdAt desc) [$start...$end] {\n    _id,\n    title,\n    slug,\n    _createdAt,\n    author->{\n        _id, name, image, bio\n    },\n    views,\n    description,\n    image,\n    kind,\n    youtubeUrl,\n    category->{ _id, title, slug }\n  }\n}": NEWS_BY_AUTHOR_QUERY_RESULT;
+    '{\n  "owner": *[_type == "author"]{\n    _id,\n    name,\n    username,\n    image,\n    bio,\n    about,\n    youtubeUrl,\n    websiteUrl,\n    "postCount": count(*[_type == "news" && author._ref == ^._id])\n  } | order(postCount desc, _id asc)[0],\n  "vlogCount": count(*[_type == "news" && defined(slug.current) && kind == "vlog"]),\n  "projectCount": count(*[_type == "news" && defined(slug.current) && kind != "vlog"]),\n  "latest": *[_type == "news" && defined(slug.current)] | order(_createdAt desc)[0...6] {\n    _id,\n    title,\n    slug,\n    _createdAt,\n    views,\n    description,\n    image,\n    kind,\n    youtubeUrl,\n    category->{ _id, title, slug }\n  }\n}': ABOUT_QUERY_RESULT;
     '*[_type == "playlist" && slug.current == $slug][0]{\n  _id,\n  title,\n  slug,\n  select[]->{\n    _id,\n    _createdAt,\n    title,\n    slug,\n    author->{\n      _id,\n      name,\n      slug,\n      image,\n      bio\n    },\n    views,\n    description,\n    category->{ _id, title, slug },\n    image,\n    kind,\n    youtubeUrl,\n    pitch\n  }\n}': PLAYLIST_BY_SLUG_QUERY_RESULT;
     '*[_type == "category"] | order(title asc) {\n  _id,\n  title,\n  slug,\n  description\n}': CATEGORIES_QUERY_RESULT;
     '*[_type == "category"] | order(title asc) {\n  _id,\n  title,\n  description,\n  "storyCount": count(*[_type == "news" && category._ref == ^._id])\n}': CATEGORIES_ADMIN_QUERY_RESULT;
     '*[_type == "news" && defined(slug.current)] | order(_updatedAt desc) {\n  _id,\n  kind,\n  _updatedAt\n}': NEWS_SITEMAP_QUERY_RESULT;
-    '*[_type == "author"] | order(_updatedAt desc) {\n  _id,\n  _updatedAt\n}': AUTHORS_SITEMAP_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

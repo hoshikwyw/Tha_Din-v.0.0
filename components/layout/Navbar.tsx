@@ -1,5 +1,5 @@
 import { getSessionWithRole } from '@/lib/admin'
-import { BadgePlus, LayoutList } from 'lucide-react'
+import { BadgePlus, FolderGit2, LayoutList, UserRound, Video } from 'lucide-react'
 import Link from 'next/link'
 import React from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -37,6 +37,14 @@ const Navbar = async () => {
         </Link>
 
         <div className="flex items-center gap-1 sm:gap-2">
+          {/* The two sections are tabs on the home page as well, so on a
+              phone, where space is short, only About is kept up here. */}
+          <div className="hidden md:contents">
+            <NavLink href="/vlogs" label="Vlogs" icon={<Video className="size-5" />} />
+            <NavLink href="/projects" label="Projects" icon={<FolderGit2 className="size-5" />} />
+          </div>
+          <NavLink href="/about" label="About" icon={<UserRound className="size-5" />} />
+
           {isAdmin && (
             <>
               <NavLink
@@ -59,8 +67,8 @@ const Navbar = async () => {
               <SignOutButton />
 
               <Link
-                href={`/user/${session.id}`}
-                aria-label="Your profile"
+                href="/about"
+                aria-label="About you"
                 className="shrink-0 ml-1 rounded-full"
               >
                 <Avatar className="size-10 border border-border transition-transform duration-150 ease-snap hover:scale-105">

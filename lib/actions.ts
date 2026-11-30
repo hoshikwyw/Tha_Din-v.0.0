@@ -152,7 +152,7 @@ export const createNews = async (
 
     // Publish immediately instead of waiting out the revalidate window.
     revalidatePath("/");
-    revalidatePath(`/user/${session.id}`);
+    revalidatePath("/about");
 
     return parseServerActionResponse({
       ...result,
@@ -202,7 +202,7 @@ const revalidateStory = (story: ExistingStory) => {
   // Both, because an edit can move a post from one kind to the other.
   revalidatePath(`/vlogs/${story._id}`);
   revalidatePath(`/projects/${story._id}`);
-  if (story.authorId) revalidatePath(`/user/${story.authorId}`);
+  revalidatePath("/about");
 };
 
 export const updateNews = async (

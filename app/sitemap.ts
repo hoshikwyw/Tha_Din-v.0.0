@@ -3,11 +3,7 @@ import type { MetadataRoute } from "next";
 import { postHref } from "@/lib/posts";
 import { siteConfig } from "@/lib/site";
 import { client } from "@/sanity/lib/client";
-import {
-  AUTHORS_SITEMAP_QUERY,
-  CATEGORIES_QUERY,
-  NEWS_SITEMAP_QUERY,
-} from "@/sanity/lib/queries";
+import { CATEGORIES_QUERY, NEWS_SITEMAP_QUERY } from "@/sanity/lib/queries";
 
 /**
  * Declared locally and kept deliberately loose: the fetches below sit in a
@@ -21,13 +17,11 @@ export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let news: SitemapDoc[] = [];
-  let authors: SitemapDoc[] = [];
   let categories: SitemapCategory[] = [];
 
   try {
-    [news, authors, categories] = await Promise.all([
+    [news, categories] = await Promise.all([
       client.fetch<SitemapDoc[]>(NEWS_SITEMAP_QUERY),
-      client.fetch<SitemapDoc[]>(AUTHORS_SITEMAP_QUERY),
       client.fetch<SitemapCategory[]>(CATEGORIES_QUERY),
     ]);
   } catch (error) {
@@ -42,6 +36,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: "hourly",
       priority: 1,
+    },
+    {
+      url: `${siteConfig.url}/about`,
+      changeFrequency: "monthly",
+      priority: 0.7,
     },
   ];
 
@@ -59,13 +58,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  const authorRoutes: MetadataRoute.Sitemap = authors.map((item) => ({
-    url: `${siteConfig.url}/user/${item._id}`,
-    lastModified: new Date(item._updatedAt),
-    changeFrequency: "weekly",
-    priority: 0.5,
-  }));
-
   // Category listings are indexable pages (see generateMetadata on the home
   // page) but were never listed here.
   const categoryRoutes: MetadataRoute.Sitemap = categories
@@ -76,5 +68,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }));
 
-  return [...staticRoutes, ...sectionRoutes, ...categoryRoutes, ...newsRoutes, ...authorRoutes];
+  return [...staticRoutes, ...sectionRoutes, ...categoryRoutes, ...newsRoutes];
 }

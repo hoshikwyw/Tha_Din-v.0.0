@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 
 import { client, contentCache } from "./client";
-import { AUTHOR_BY_ID_QUERY, NEWS_BY_ID_QUERY } from "./queries";
+import { ABOUT_QUERY, NEWS_BY_ID_QUERY } from "./queries";
 
 /**
  * Request-scoped memoised reads.
@@ -16,6 +16,5 @@ export const getNewsById = cache((id: string) =>
   client.fetch(NEWS_BY_ID_QUERY, { id }, contentCache),
 );
 
-export const getAuthorById = cache((id: string) =>
-  client.fetch(AUTHOR_BY_ID_QUERY, { id }, contentCache),
-);
+/** The About page's data, shared by its metadata and its body. */
+export const getAbout = cache(() => client.fetch(ABOUT_QUERY, {}, contentCache));

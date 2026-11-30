@@ -133,28 +133,32 @@ export const AUTHOR_BY_GITHUB_ID_QUERY = defineQuery(`
     }
 `)
 
-export const AUTHOR_BY_ID_QUERY = defineQuery(`
-    *[_type == "author" && _id == $id][0]{
-        _id,
-        id,
-        name,
-        username,
-        image,
-        bio
-    }
-`)
-
-/** One page of an author's stories, newest first, plus the total count. */
-export const NEWS_BY_AUTHOR_QUERY = defineQuery(`{
-  "total": count(*[_type == 'news' && author._ref == $id]),
-  "items": *[_type == 'news' && author._ref == $id] | order(_createdAt desc) [$start...$end] {
+/**
+ * Everything the About page shows, in one round trip.
+ *
+ * The site has one author. Rather than hard-code an id, "the owner" is the
+ * author with the most posts — which is also right on a fresh site, where the
+ * first person to publish becomes it.
+ */
+export const ABOUT_QUERY = defineQuery(`{
+  "owner": *[_type == "author"]{
+    _id,
+    name,
+    username,
+    image,
+    bio,
+    about,
+    youtubeUrl,
+    websiteUrl,
+    "postCount": count(*[_type == "news" && author._ref == ^._id])
+  } | order(postCount desc, _id asc)[0],
+  "vlogCount": count(*[_type == "news" && defined(slug.current) && kind == "vlog"]),
+  "projectCount": count(*[_type == "news" && defined(slug.current) && kind != "vlog"]),
+  "latest": *[_type == "news" && defined(slug.current)] | order(_createdAt desc)[0...6] {
     _id,
     title,
     slug,
     _createdAt,
-    author->{
-        _id, name, image, bio
-    },
     views,
     description,
     image,
@@ -212,11 +216,5 @@ export const CATEGORIES_ADMIN_QUERY = defineQuery(`*[_type == "category"] | orde
 export const NEWS_SITEMAP_QUERY = defineQuery(`*[_type == "news" && defined(slug.current)] | order(_updatedAt desc) {
   _id,
   kind,
-  _updatedAt
-}`);
-
-/** Minimal projection for app/sitemap.ts — author profile pages. */
-export const AUTHORS_SITEMAP_QUERY = defineQuery(`*[_type == "author"] | order(_updatedAt desc) {
-  _id,
   _updatedAt
 }`);

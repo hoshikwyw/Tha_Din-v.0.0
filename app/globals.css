@@ -471,6 +471,28 @@
         @apply shrink-0 rounded-full object-cover border border-border;
     }
 
+    /* About: text on the left, the two counts on the right from `lg` up. */
+    .about-layout {
+        @apply grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14;
+    }
+
+    .about-stats {
+        @apply grid grid-cols-2 gap-3 self-start;
+    }
+
+    .about-stat {
+        @apply flex flex-col rounded-xl border border-border bg-white p-4
+               transition-colors duration-150 hover:border-black-400;
+    }
+
+    .about-stat_value {
+        @apply text-3xl font-extrabold tracking-tight text-black tabular-nums;
+    }
+
+    .about-stat_label {
+        @apply mt-1 text-sm font-medium text-black-100;
+    }
+
     /* ---------- article ---------- */
 
     /*
@@ -710,10 +732,8 @@
                sm:pt-4 sm:border-t sm:border-border;
     }
 
-    .news-card_author {
-@apply relative z-10 -my-2 py-2
-               flex items-center gap-2 min-w-0 text-[13px] font-medium text-black
-               transition-opacity hover:opacity-75;
+    .news-card_kind {
+        @apply flex items-center gap-1.5 min-w-0 text-[13px] font-medium text-black;
     }
 
     .news-card_views {

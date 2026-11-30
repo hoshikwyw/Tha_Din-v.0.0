@@ -1,5 +1,5 @@
 import { cn, formatCount, formatShortDate } from "@/lib/utils";
-import { EyeIcon, Play } from "lucide-react";
+import { EyeIcon, FolderGit2, Play, Video } from "lucide-react";
 import ImageWithFallback from "@/components/shared/ImageWithFallback";
 import Link from "next/link";
 import React from "react";
@@ -47,15 +47,15 @@ type NewsCardProps = {
 
 /**
  * Editorial card: image, meta line, headline, excerpt, then a hairline footer
- * with author and views.
+ * with the kind of post and its views.
  *
  * The whole card is one click target: the headline link is stretched over the
- * card with a pseudo-element, and the category and author links sit above it.
+ * card with a pseudo-element, and the category link sits above it.
  * That gives a large tap area on phones without nesting links or duplicating
  * the headline link on the image (which screen readers would announce twice).
  */
 const NewsCard = ({ post, featured = false, priority = false }: NewsCardProps) => {
-  const { _createdAt, views, author, title, category, image, description } = post;
+  const { _createdAt, views, title, category, image, description } = post;
   const imageSize = featured
     ? { width: 1200, height: 750 }
     : { width: 800, height: 500 };
@@ -98,7 +98,6 @@ const NewsCard = ({ post, featured = false, priority = false }: NewsCardProps) =
         <div className="news-card_meta">
           {/* Says why this one is bigger than the rest. */}
           {featured && <span className="news-card_badge">Featured</span>}
-          {isVlog && <span className="sr-only">Vlog. </span>}
           {categoryTitle &&
             (categorySlug ? (
               <Link
@@ -125,22 +124,17 @@ const NewsCard = ({ post, featured = false, priority = false }: NewsCardProps) =
         {description && <p className="news-card_desc">{description}</p>}
 
         <div className="news-card_footer">
-          {author?._id ? (
-            <Link href={`/user/${author._id}`} className="news-card_author">
-              <ImageWithFallback
-                src={author.image}
-                variant="avatar"
-                alt=""
-                width={24}
-                height={24}
-                className="rounded-full border border-border shrink-0"
-              />
-              <span className="truncate">{author.name}</span>
-            </Link>
-          ) : (
-            // No author document: a link here would point at /user/undefined.
-            <span className="news-card_author">Unknown author</span>
-          )}
+          {/* The author used to go here. With one person writing everything
+              it repeated the same name on every card; what kind of post this
+              is tells the reader more. */}
+          <span className="news-card_kind">
+            {isVlog ? (
+              <Video className="size-4" aria-hidden="true" />
+            ) : (
+              <FolderGit2 className="size-4" aria-hidden="true" />
+            )}
+            {isVlog ? "Vlog" : "Project"}
+          </span>
 
           <span className="news-card_views">
             <EyeIcon className="size-4" aria-hidden="true" />

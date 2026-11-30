@@ -5,6 +5,7 @@ import { siteConfig } from "@/lib/site";
 const FOOTER_LINKS = [
   { href: "/?kind=vlog", label: "Vlogs" },
   { href: "/?kind=project", label: "Projects" },
+  { href: "/about", label: "About" },
   // A plain anchor to the top of the page; long articles end a long way down.
   { href: "#top", label: "Back to top" },
 ] as const;

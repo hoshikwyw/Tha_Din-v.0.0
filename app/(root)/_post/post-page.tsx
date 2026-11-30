@@ -150,7 +150,7 @@ export const PostPage = async ({ id, kind }: { id: string; kind: PostKind }) => 
     ? {
         "@type": "Person",
         name: post.author.name,
-        url: absoluteUrl(`/user/${post.author._id}`),
+        url: absoluteUrl("/about"),
       }
     : undefined;
 
@@ -237,7 +237,7 @@ export const PostPage = async ({ id, kind }: { id: string; kind: PostKind }) => 
               <div className="min-w-0">
                 {post.author?._id ? (
                   <Link
-                    href={`/user/${post.author._id}`}
+                    href="/about"
                     className="block truncate text-[15px] font-semibold text-black transition-opacity hover:opacity-75"
                   >
                     {post.author.name}
@@ -373,7 +373,7 @@ export const PostPage = async ({ id, kind }: { id: string; kind: PostKind }) => 
               </p>
             </div>
             <Button asChild variant="outline" size="sm" className="shrink-0">
-              <Link href={`/user/${post.author._id}`}>All posts</Link>
+              <Link href="/about">About me</Link>
             </Button>
           </aside>
         )}
