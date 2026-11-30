@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Github, Globe, Youtube } from "lucide-react";
+import { ArrowRight, Coffee, Github, Globe, Youtube } from "lucide-react";
 import markdownit from "markdown-it";
 import sanitizeHtml from "sanitize-html";
 
@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { getSessionWithRole } from "@/lib/admin";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 import { getAbout } from "@/sanity/lib/fetchers";
+import { safeLink, supportLabel } from "@/lib/support";
+import SupportCard from "@/components/shared/SupportCard";
 
 const md = markdownit();
 
@@ -34,9 +36,6 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Only https links are shown as buttons; anything else is dropped. */
-const safeLink = (url?: string | null) => (url?.startsWith("https://") ? url : null);
-
 const AboutPage = async () => {
   const [{ owner, vlogCount, projectCount, latest }, { isAdmin }] = await Promise.all([
     getAbout(),
@@ -47,6 +46,7 @@ const AboutPage = async () => {
   const aboutHtml = owner?.about ? sanitizeHtml(md.render(owner.about)) : "";
   const youtube = safeLink(owner?.youtubeUrl);
   const website = safeLink(owner?.websiteUrl);
+  const support = safeLink(owner?.supportUrl);
 
   const stats = [
     { label: vlogCount === 1 ? "Vlog" : "Vlogs", value: vlogCount, href: "/?kind=vlog" },
@@ -73,7 +73,7 @@ const AboutPage = async () => {
           </div>
         </div>
 
-        {(owner?.username || youtube || website) && (
+        {(owner?.username || youtube || website || support) && (
           <div className="mt-6 flex flex-wrap gap-2">
             {owner?.username && (
               <Button asChild variant="outline" size="sm">
@@ -99,7 +99,15 @@ const AboutPage = async () => {
               <Button asChild variant="outline" size="sm">
                 <a href={website} target="_blank" rel="noopener noreferrer">
                   <Globe aria-hidden="true" />
-                  Website
+                  Portfolio
+                </a>
+              </Button>
+            )}
+            {support && (
+              <Button asChild size="sm">
+                <a href={support} target="_blank" rel="noopener noreferrer sponsored">
+                  <Coffee aria-hidden="true" />
+                  {supportLabel(support)}
                 </a>
               </Button>
             )}
@@ -128,15 +136,25 @@ const AboutPage = async () => {
 
             {/* Only the owner sees this. It is the one piece of the page that
                 is edited in the Studio rather than on the site. */}
-            {isAdmin && !aboutHtml && (
+            {isAdmin && (!aboutHtml || !website || !support) && (
               <p className="form-hint mt-4">
-                Only you can see this note: add your own text in the{" "}
+                Only you can see this note. Still to set up in the{" "}
                 <Link href="/studio" className="font-semibold text-secondary underline underline-offset-4">
                   Studio
                 </Link>{" "}
-                under Authors → your profile → About me.
+                under Authors → your profile:{" "}
+                {[
+                  !aboutHtml && "your About me text",
+                  !website && "your Portfolio website",
+                  !support && "your Support link",
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+                .
               </p>
             )}
+
+            <SupportCard className="mt-8" />
           </div>
 
           <ul className="about-stats">

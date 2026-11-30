@@ -150,6 +150,8 @@ export const ABOUT_QUERY = defineQuery(`{
     about,
     youtubeUrl,
     websiteUrl,
+    supportUrl,
+    supportNote,
     "postCount": count(*[_type == "news" && author._ref == ^._id])
   } | order(postCount desc, _id asc)[0],
   "vlogCount": count(*[_type == "news" && defined(slug.current) && kind == "vlog"]),
@@ -211,6 +213,18 @@ export const CATEGORIES_ADMIN_QUERY = defineQuery(`*[_type == "category"] | orde
   description,
   "storyCount": count(*[_type == "news" && category._ref == ^._id])
 }`);
+
+/**
+ * The owner's outbound links, for the navbar, the footer and the end of each
+ * post. A much smaller read than ABOUT_QUERY, since it runs on every page.
+ */
+export const OWNER_LINKS_QUERY = defineQuery(`*[_type == "author"]{
+  _id,
+  websiteUrl,
+  supportUrl,
+  supportNote,
+  "postCount": count(*[_type == "news" && author._ref == ^._id])
+} | order(postCount desc, _id asc)[0]`);
 
 /** Minimal projection for app/sitemap.ts — ids and timestamps only. */
 export const NEWS_SITEMAP_QUERY = defineQuery(`*[_type == "news" && defined(slug.current)] | order(_updatedAt desc) {

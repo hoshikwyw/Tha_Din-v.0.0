@@ -45,8 +45,24 @@ export const author = defineType({
         }),
         defineField({
             name: 'websiteUrl',
-            title: 'Other website',
+            title: 'Portfolio website',
             type: 'url',
+            description: 'Shown as a "Portfolio" link in the navbar, the footer and on the About page.',
+        }),
+        defineField({
+            name: 'supportUrl',
+            title: 'Support link',
+            type: 'url',
+            description:
+                'Your Buy Me a Coffee, Ko-fi, GitHub Sponsors or similar page. Leave empty to show no support links at all.',
+        }),
+        defineField({
+            name: 'supportNote',
+            title: 'Support note',
+            type: 'text',
+            rows: 2,
+            description:
+                'One or two sentences shown beside the support button, e.g. what the money pays for. Optional.',
         }),
     ],
     preview: {

@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { siteConfig } from "@/lib/site";
+import { supportLabel } from "@/lib/support";
+import { getOwnerLinks } from "@/sanity/lib/fetchers";
 
 const FOOTER_LINKS = [
   { href: "/?kind=vlog", label: "Vlogs" },
@@ -15,7 +17,10 @@ const FOOTER_LINKS = [
  * as "still loading" on a short list. This gives every page a clear end and a
  * second route back to the main lists.
  */
-const Footer = () => (
+const Footer = async () => {
+  const { portfolioUrl, supportUrl } = await getOwnerLinks();
+
+  return (
   <footer className="mt-auto border-t border-border bg-white">
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
       <div className="max-w-sm">
@@ -37,6 +42,22 @@ const Footer = () => (
               </Link>
             </li>
           ))}
+          {/* Both leave the site, so they open in a new tab. Each appears
+              only once its link has been set in the Studio. */}
+          {portfolioUrl && (
+            <li>
+              <a href={portfolioUrl} target="_blank" rel="noopener noreferrer" className="nav-link !px-3">
+                Portfolio
+              </a>
+            </li>
+          )}
+          {supportUrl && (
+            <li>
+              <a href={supportUrl} target="_blank" rel="noopener noreferrer sponsored" className="nav-link !px-3">
+                {supportLabel(supportUrl)}
+              </a>
+            </li>
+          )}
         </ul>
       </nav>
     </div>
@@ -47,6 +68,7 @@ const Footer = () => (
       </p>
     </div>
   </footer>
-);
+  );
+};
 
 export default Footer;

@@ -576,6 +576,22 @@
         @apply mt-7 sm:mt-10;
     }
 
+    .support-card {
+        @apply flex flex-col gap-4 rounded-xl border border-secondary/30 bg-accent p-4
+               sm:flex-row sm:items-center sm:p-5;
+    }
+
+    .support-card_icon {
+        @apply grid size-10 shrink-0 place-items-center rounded-full
+               bg-secondary/15 text-secondary;
+    }
+
+    /* Directly under the support card when there is one, so the two read
+       as a pair rather than as two separate endings. */
+    .support-card + .author-card {
+        @apply mt-3;
+    }
+
     .author-card {
         @apply mt-10 sm:mt-12 flex items-center gap-4 p-4 sm:p-5
                bg-white border border-border rounded-xl;

@@ -1,6 +1,7 @@
 import { getSessionWithRole } from '@/lib/admin'
 import { siteConfig } from '@/lib/site'
-import { BadgePlus, FolderGit2, LayoutList, UserRound, Video } from 'lucide-react'
+import { getOwnerLinks } from '@/sanity/lib/fetchers'
+import { ArrowUpRight, BadgePlus, FolderGit2, LayoutList, UserRound, Video } from 'lucide-react'
 import Link from 'next/link'
 import React from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -15,7 +16,10 @@ import ThemeToggle from './ThemeToggle'
  * the icons used to be bare 24px glyphs with no padding around them.
  */
 const Navbar = async () => {
-  const { session, isAdmin } = await getSessionWithRole()
+  const [{ session, isAdmin }, { portfolioUrl }] = await Promise.all([
+    getSessionWithRole(),
+    getOwnerLinks(),
+  ])
 
   return (
     // Sticky so navigation and the theme toggle stay reachable while reading a
@@ -43,6 +47,14 @@ const Navbar = async () => {
           <div className="hidden md:contents">
             <NavLink href="/vlogs" label="Vlogs" icon={<Video className="size-5" />} />
             <NavLink href="/projects" label="Projects" icon={<FolderGit2 className="size-5" />} />
+            {/* An ordinary link, not a NavLink: it leaves the site. The arrow
+                says so before the click. */}
+            {portfolioUrl && (
+              <a href={portfolioUrl} target="_blank" rel="noopener noreferrer" className="nav-link">
+                Portfolio
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+              </a>
+            )}
           </div>
           <NavLink href="/about" label="About" icon={<UserRound className="size-5" />} />
 

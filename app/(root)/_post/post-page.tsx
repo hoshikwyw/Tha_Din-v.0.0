@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import View from "@/components/news/View";
 import StoryAdminActions from "@/components/news/StoryAdminActions";
+import SupportCard from "@/components/shared/SupportCard";
 import ShareButton from "@/components/news/ShareButton";
 import ReadingProgress from "@/components/news/ReadingProgress";
 import YouTubePlayer from "@/components/news/YouTubePlayer";
@@ -355,6 +356,8 @@ export const PostPage = async ({ id, kind }: { id: string; kind: PostKind }) => 
             <p className="no-result">No details provided</p>
           )}
         </div>
+
+        <SupportCard className="mt-10 sm:mt-12" />
 
         {post.author?._id && (
           <aside className="author-card" aria-label="About the author">
