@@ -1,4 +1,5 @@
 import { getSessionWithRole } from '@/lib/admin'
+import { siteConfig } from '@/lib/site'
 import { BadgePlus, FolderGit2, LayoutList, UserRound, Video } from 'lucide-react'
 import Link from 'next/link'
 import React from 'react'
@@ -28,9 +29,9 @@ const Navbar = async () => {
       >
         {/* A span, not an <h1>: the wordmark repeats on every page, and each
             page already has its own <h1>. Two per page breaks the outline. */}
-        <Link href="/" className="shrink-0 group" aria-label="Tha Din — home">
+        <Link href="/" className="shrink-0 group" aria-label={`${siteConfig.name} — home`}>
           <span className="text-xl sm:text-2xl font-bold tracking-tight text-black transition-colors group-hover:text-secondary">
-            Tha Din
+            {siteConfig.name}
             {/* The one place the accent colour appears in the chrome. */}
             <span className="text-secondary" aria-hidden="true">.</span>
           </span>

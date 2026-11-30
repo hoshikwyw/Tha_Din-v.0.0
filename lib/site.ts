@@ -18,11 +18,18 @@ const resolveSiteUrl = (): string => {
   return "http://localhost:3004";
 };
 
+/**
+ * "Mhat Tan" (မှတ်တမ်း) is Burmese for a record or log — which is what the
+ * site is: a log of vlogs and of the projects behind them.
+ *
+ * This is the only place the name is written. The navbar, footer, page
+ * titles and social previews all read it from here.
+ */
+const SITE_NAME = "Mhat Tan";
+
 export const siteConfig = {
-  name: "Tha Din",
-  // The name is a placeholder until a new one is chosen; change it here and
-  // it updates the navbar, footer, page titles and social previews.
-  title: "Tha Din — Vlogs & Projects",
+  name: SITE_NAME,
+  title: `${SITE_NAME} — Vlogs & Projects`,
   description:
     "Vlogs and write-ups of the projects I build: what I made, how it works and what I learned.",
   url: resolveSiteUrl(),

@@ -1,8 +1,10 @@
-# Tha Din
+# Mhat Tan
 
 A personal site for sharing vlogs and project write-ups, built with [Next.js 16](https://nextjs.org), [Sanity CMS](https://www.sanity.io/), and TypeScript. Visitors browse a feed of posts, watch vlogs, read how each project was built, and find out who is behind it.
 
-The site began as a news site, which is why some internal names still say `news` (see [Naming](#naming) below). The site name itself is set in one place, `lib/site.ts`.
+"Mhat Tan" (မှတ်တမ်း) is Burmese for a record or log. The name is set in one place, `lib/site.ts`.
+
+The site began as a news site called Tha Din, which is why some internal names still say `news` and the package is still named `tha-din` (see [Naming](#naming) below).
 
 ## Tech Stack
 

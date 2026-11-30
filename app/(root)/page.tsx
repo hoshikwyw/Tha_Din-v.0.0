@@ -89,8 +89,8 @@ export async function generateMetadata({
   }
 
   return {
-    // `absolute` bypasses the root layout's `%s | Tha Din` template, which
-    // would otherwise render "Tha Din — Curated News Highlights | Tha Din".
+    // `absolute` bypasses the root layout's `%s | <site name>` template, which
+    // would otherwise repeat the site name on both sides of the bar.
     title: { absolute: `${siteConfig.title}${pageSuffix}` },
     description: siteConfig.description,
     alternates: { canonical: absoluteUrl(canonicalPath) },
