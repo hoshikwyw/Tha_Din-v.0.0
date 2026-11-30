@@ -334,6 +334,43 @@
                hover:bg-black hover:text-white hover:border-black;
     }
 
+    /* ---------- pagination ---------- */
+
+    .pagination {
+        @apply mt-10 flex items-center justify-between gap-3 sm:justify-center;
+    }
+
+    .pagination_pages {
+        @apply hidden sm:flex items-center gap-1;
+    }
+
+    .pagination_status {
+        @apply text-sm font-medium text-black-100 sm:hidden;
+    }
+
+    .pagination_step,
+    .pagination_page {
+        @apply inline-flex items-center justify-center gap-1.5
+               min-h-10 min-w-10 px-3 rounded-full
+               border border-border bg-white
+               text-sm font-medium text-black-100
+               transition-colors duration-150
+               hover:text-black hover:border-black-400;
+    }
+
+    .pagination_page[aria-current="page"] {
+        @apply bg-black text-white border-black font-semibold
+               hover:bg-black hover:text-white hover:border-black;
+    }
+
+    .pagination_step--disabled {
+        @apply opacity-40 pointer-events-none;
+    }
+
+    .pagination_gap {
+        @apply px-1 text-black-100 select-none;
+    }
+
     /* ---------- profile ---------- */
 
     .profile_container {

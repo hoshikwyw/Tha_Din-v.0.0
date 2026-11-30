@@ -9,6 +9,10 @@ import { defineQuery } from "next-sanity";
  * Both share the same filter: optional full-text search, plus an optional
  * category slug.
  *
+ * Each returns `{ total, items }`: the count of everything that matches, and
+ * one page of it (`$start...$end`). The home page used to fetch every story
+ * in the dataset on each visit.
+ *
  * Note `author->name`: this was `author.name`, which silently never matched.
  * `author` is a reference, so the unresolved object only holds `_ref`/`_type` —
  * searching by author name returned nothing.
@@ -16,10 +20,15 @@ import { defineQuery } from "next-sanity";
 
 /** Newest first — the default ordering. */
 export const NEWS_LATEST_QUERY =
-  defineQuery(`*[_type == 'news' && defined(slug.current)
+  defineQuery(`{
+    "total": count(*[_type == 'news' && defined(slug.current)
       && (!defined($search) || title match $search || description match $search || category->title match $search || author->name match $search)
       && (!defined($category) || category->slug.current == $category)
-    ] | order(_createdAt desc) {
+    ]),
+    "items": *[_type == 'news' && defined(slug.current)
+      && (!defined($search) || title match $search || description match $search || category->title match $search || author->name match $search)
+      && (!defined($category) || category->slug.current == $category)
+    ] | order(_createdAt desc) [$start...$end] {
         _id,
         title,
         slug,
@@ -31,14 +40,20 @@ export const NEWS_LATEST_QUERY =
         description,
         image,
         category->{ _id, title, slug }
-    }`);
+    }
+  }`);
 
 /** Most viewed first, with newest as the tie-breaker so the order is stable. */
 export const NEWS_POPULAR_QUERY =
-  defineQuery(`*[_type == 'news' && defined(slug.current)
+  defineQuery(`{
+    "total": count(*[_type == 'news' && defined(slug.current)
       && (!defined($search) || title match $search || description match $search || category->title match $search || author->name match $search)
       && (!defined($category) || category->slug.current == $category)
-    ] | order(coalesce(views, 0) desc, _createdAt desc) {
+    ]),
+    "items": *[_type == 'news' && defined(slug.current)
+      && (!defined($search) || title match $search || description match $search || category->title match $search || author->name match $search)
+      && (!defined($category) || category->slug.current == $category)
+    ] | order(coalesce(views, 0) desc, _createdAt desc) [$start...$end] {
         _id,
         title,
         slug,
@@ -50,7 +65,8 @@ export const NEWS_POPULAR_QUERY =
         description,
         image,
         category->{ _id, title, slug }
-    }`);
+    }
+  }`);
 
 export const  NEWS_BY_ID_QUERY = defineQuery(`*[_type == "news" && _id == $id][0]{
         _id,

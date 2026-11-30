@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SearchX } from "lucide-react";
 import NewsCard, { NewsCardType } from "@/components/news/NewsCard";
 import NewsFilters, { type FilterCategory } from "@/components/news/NewsFilters";
+import Pagination from "@/components/news/Pagination";
 import SearchForm from "@/components/news/SearchForm";
 import EmptyState from "@/components/shared/EmptyState";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,8 @@ import { absoluteUrl, siteConfig } from "@/lib/site";
 import {
   buildFilterHref,
   DEFAULT_SORT,
+  PAGE_SIZE,
+  parsePage,
   parseSort,
   toSearchPattern,
   type ActiveFilters,
@@ -26,6 +29,7 @@ type HomeSearchParams = {
   query?: string;
   category?: string;
   sort?: string;
+  page?: string;
 };
 
 export async function generateMetadata({
@@ -33,8 +37,12 @@ export async function generateMetadata({
 }: {
   searchParams: Promise<HomeSearchParams>;
 }): Promise<Metadata> {
-  const { query, category, sort } = await searchParams;
+  const { query, category, sort, page: rawPage } = await searchParams;
   const activeSort = parseSort(sort);
+  const page = parsePage(rawPage);
+  // Later pages are distinct content, so each is its own canonical URL and
+  // says which page it is in the title.
+  const pageSuffix = page > 1 ? ` — page ${page}` : "";
 
   // Search results are effectively infinite, thin, and duplicate the pages they
   // link to, so they stay out of the index.
@@ -51,12 +59,12 @@ export async function generateMetadata({
   // the two orderings don't compete as duplicates.
   const canonicalPath = buildFilterHref(
     { category, sort: DEFAULT_SORT },
-    { sort: DEFAULT_SORT },
+    { sort: DEFAULT_SORT, page },
   );
 
   if (category) {
     return {
-      title: `${category.replace(/-/g, " ")} news`,
+      title: `${category.replace(/-/g, " ")} news${pageSuffix}`,
       description: `The latest ${category.replace(/-/g, " ")} stories on ${siteConfig.name}.`,
       alternates: { canonical: absoluteUrl(canonicalPath) },
       robots: { index: activeSort === DEFAULT_SORT, follow: true },
@@ -66,9 +74,9 @@ export async function generateMetadata({
   return {
     // `absolute` bypasses the root layout's `%s | Tha Din` template, which
     // would otherwise render "Tha Din — Curated News Highlights | Tha Din".
-    title: { absolute: siteConfig.title },
+    title: { absolute: `${siteConfig.title}${pageSuffix}` },
     description: siteConfig.description,
-    alternates: { canonical: absoluteUrl("/") },
+    alternates: { canonical: absoluteUrl(canonicalPath) },
     robots: { index: activeSort === DEFAULT_SORT, follow: true },
   };
 }
@@ -78,12 +86,14 @@ export default async function Home({
 }: {
   searchParams: Promise<HomeSearchParams>;
 }) {
-  const { query, category, sort } = await searchParams;
+  const { query, category, sort, page: rawPage } = await searchParams;
   const activeSort = parseSort(sort);
+  const page = parsePage(rawPage);
+  const start = (page - 1) * PAGE_SIZE;
 
   const active: ActiveFilters = { query, category, sort: activeSort };
 
-  const [{ data: posts }, categories] = await Promise.all([
+  const [{ data }, categories] = await Promise.all([
     sanityFetch({
       // Two literal queries instead of one parameterised `order()`, so
       // `sanity typegen` can still derive result types. See sanity/lib/queries.ts.
@@ -93,10 +103,19 @@ export default async function Home({
         // `null` rather than `undefined`: the GROQ filter tests `defined($category)`,
         // and an absent param would be a missing-parameter error.
         category: category || null,
+        start,
+        end: start + PAGE_SIZE,
       },
     }),
     client.fetch<FilterCategory[]>(CATEGORIES_QUERY, {}, contentCache),
   ]);
+
+  const posts = data?.items ?? [];
+  const total = data?.total ?? 0;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  // A page number past the end (an old link, a hand-edited URL) is not an
+  // empty search — say so and offer the way back, rather than "no stories".
+  const pastEnd = page > 1 && posts.length === 0 && total > 0;
 
   const activeCategory = categories?.find(
     (item) => item.slug?.current === category,
@@ -115,7 +134,9 @@ export default async function Home({
   // The lead-story layout needs a grid underneath it to read as a feature;
   // with one or two results it would just be an oversized card. Search results
   // stay a uniform grid — relevance has no "lead".
-  const showLead = !query && (posts?.length ?? 0) > 2;
+  // Only the first page has a lead; on later pages it would promote an
+  // arbitrary story from the middle of the list.
+  const showLead = !query && page === 1 && posts.length > 2;
 
   return (
     <>
@@ -147,22 +168,37 @@ export default async function Home({
         <NewsFilters
           categories={categories ?? []}
           active={active}
-          total={posts?.length ?? 0}
+          total={total}
         />
 
         {/* The empty state lives outside the <ul>: an empty list is
             meaningless to a screen reader. */}
-        {posts?.length > 0 ? (
-          <ul className="mt-7 card_grid">
-            {posts.map((post: NewsCardType, index: number) => (
-              <NewsCard
-                key={post?._id}
-                post={post}
-                featured={showLead && index === 0}
-                priority={index === 0}
-              />
-            ))}
-          </ul>
+        {posts.length > 0 ? (
+          <>
+            <ul className="mt-7 card_grid">
+              {posts.map((post: NewsCardType, index: number) => (
+                <NewsCard
+                  key={post._id}
+                  post={post}
+                  featured={showLead && index === 0}
+                  priority={index === 0}
+                />
+              ))}
+            </ul>
+            <Pagination active={active} page={page} totalPages={totalPages} />
+          </>
+        ) : pastEnd ? (
+          <EmptyState
+            className="mt-7"
+            icon={<SearchX className="size-6" />}
+            title="There is no page that far"
+            description={`This list has ${totalPages} ${totalPages === 1 ? "page" : "pages"}.`}
+            action={
+              <Button asChild variant="outline">
+                <Link href={buildFilterHref(active)}>Back to the first page</Link>
+              </Button>
+            }
+          />
         ) : (
           <EmptyState
             className="mt-7"

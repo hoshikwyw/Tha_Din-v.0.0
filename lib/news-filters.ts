@@ -2,7 +2,7 @@
  * URL contract for the news list filters, defined in one place so the page,
  * the filter bar and the metadata all agree on it.
  *
- *   /?query=...&category=<slug>&sort=popular
+ *   /?query=...&category=<slug>&sort=popular&page=2
  *
  * The default sort is deliberately omitted from the URL: `/` and `/?sort=latest`
  * would otherwise be two URLs for identical content.
@@ -23,6 +23,15 @@ export const parseSort = (value?: string | null): SortValue =>
     ? (value as SortValue)
     : DEFAULT_SORT;
 
+/** Stories per page on the home list. Divides evenly into 2, 3 and 4 columns. */
+export const PAGE_SIZE = 12;
+
+/** Anything that is not a whole number above zero means the first page. */
+export const parsePage = (value?: string | null): number => {
+  const page = Number(value);
+  return Number.isInteger(page) && page > 0 ? page : 1;
+};
+
 export type ActiveFilters = {
   query?: string;
   category?: string;
@@ -35,10 +44,14 @@ export type ActiveFilters = {
  * category and any search term.
  *
  * Pass `category: null` to clear the category.
+ *
+ * The page number is only ever written when asked for explicitly: changing the
+ * category or sort always starts again from the first page, otherwise you
+ * could land on page 4 of a list that only has two.
  */
 export const buildFilterHref = (
   active: ActiveFilters,
-  patch: { category?: string | null; sort?: SortValue } = {},
+  patch: { category?: string | null; sort?: SortValue; page?: number } = {},
 ): string => {
   const category =
     patch.category !== undefined ? patch.category : active.category;
@@ -48,6 +61,7 @@ export const buildFilterHref = (
   if (active.query) params.set("query", active.query);
   if (category) params.set("category", category);
   if (sort !== DEFAULT_SORT) params.set("sort", sort);
+  if (patch.page && patch.page > 1) params.set("page", String(patch.page));
 
   const queryString = params.toString();
   return queryString ? `/?${queryString}` : "/";
