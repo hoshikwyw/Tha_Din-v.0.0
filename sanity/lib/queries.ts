@@ -174,6 +174,17 @@ export const CATEGORIES_QUERY = defineQuery(`*[_type == "category"] | order(titl
   description
 }`);
 
+/**
+ * The admin list. `storyCount` decides whether a category may be deleted:
+ * one that stories still belong to cannot be.
+ */
+export const CATEGORIES_ADMIN_QUERY = defineQuery(`*[_type == "category"] | order(title asc) {
+  _id,
+  title,
+  description,
+  "storyCount": count(*[_type == "news" && category._ref == ^._id])
+}`);
+
 /** Minimal projection for app/sitemap.ts — ids and timestamps only. */
 export const NEWS_SITEMAP_QUERY = defineQuery(`*[_type == "news" && defined(slug.current)] | order(_updatedAt desc) {
   _id,

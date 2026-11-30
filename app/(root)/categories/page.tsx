@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import React from "react";
 import { Tags } from "lucide-react";
 import CategoryForm from "@/components/categories/CategoryForm";
+import CategoryRow from "@/components/categories/CategoryRow";
 import EmptyState from "@/components/shared/EmptyState";
 import { requireAdmin } from "@/lib/admin";
 import { client } from "@/sanity/lib/client";
-import { CATEGORIES_QUERY } from "@/sanity/lib/queries";
+import { CATEGORIES_ADMIN_QUERY } from "@/sanity/lib/queries";
 
 // Admin-only screen: keep it out of search results entirely.
 export const metadata: Metadata = {
@@ -23,7 +24,7 @@ const CategoriesPage = async () => {
   // the Sanity CDN and the Next data cache.
   const categories = await client
     .withConfig({ useCdn: false })
-    .fetch(CATEGORIES_QUERY, {}, { cache: "no-store" });
+    .fetch(CATEGORIES_ADMIN_QUERY, {}, { cache: "no-store" });
 
   return (
     <>
@@ -59,20 +60,8 @@ const CategoriesPage = async () => {
               />
             ) : (
               <ul className="grid gap-3">
-                {categories.map((c: { _id: string; title: string | null; description?: string | null }) => (
-                  <li
-                    key={c._id}
-                    className="rounded-lg border border-border p-4 bg-white"
-                  >
-                    <p className="text-[15px] font-semibold text-black">
-                      {c.title}
-                    </p>
-                    {c.description && (
-                      <p className="text-sm leading-relaxed text-black-100 mt-1">
-                        {c.description}
-                      </p>
-                    )}
-                  </li>
+                {categories.map((category) => (
+                  <CategoryRow key={category._id} category={category} />
                 ))}
               </ul>
             )}

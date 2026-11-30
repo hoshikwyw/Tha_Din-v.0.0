@@ -5,16 +5,12 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import ConfirmDialog from "@/components/shared/ConfirmDialog";
 import { useFormFeedback } from "@/hooks/use-form-feedback";
 import { deleteNews } from "@/lib/actions";
 
 /**
- * Delete with a confirmation step. Deleting is permanent, so one click must
- * never be enough.
- *
- * The confirmation is a native <dialog>: `showModal()` gives focus trapping,
- * Escape-to-close and an inert page behind it without any extra library.
+ * Delete a story, behind the shared confirmation dialog.
  */
 const DeleteStoryButton = ({ id, title }: { id: string; title: string }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -59,46 +55,18 @@ const DeleteStoryButton = ({ id, title }: { id: string; title: string }) => {
         Delete
       </Button>
 
-      <dialog
-        ref={dialogRef}
-        className="confirm-dialog"
-        aria-labelledby="delete-story-title"
-        aria-describedby="delete-story-desc"
-        // Escape must not close it mid-request and strand the result.
-        onCancel={(event) => {
-          if (isDeleting) event.preventDefault();
-        }}
+      <ConfirmDialog
+        dialogRef={dialogRef}
+        id="delete-story"
+        title="Delete this story?"
+        confirmLabel="Delete story"
+        busyLabel="Deleting…"
+        busy={isDeleting}
+        onConfirm={handleDelete}
       >
-        <h2 id="delete-story-title" className="confirm-dialog_title">
-          Delete this story?
-        </h2>
-        <p id="delete-story-desc" className="confirm-dialog_text">
-          <strong className="font-semibold text-black">{title}</strong> will be removed
-          for every reader. This cannot be undone.
-        </p>
-        <div className="confirm-dialog_actions">
-          {/* Cancel comes first and takes focus, so Enter is the safe choice. */}
-          <Button
-            type="button"
-            variant="outline"
-            autoFocus
-            disabled={isDeleting}
-            onClick={() => dialogRef.current?.close()}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            variant="destructive"
-            disabled={isDeleting}
-            aria-busy={isDeleting}
-            onClick={handleDelete}
-          >
-            {isDeleting ? <Spinner /> : <Trash2 aria-hidden="true" />}
-            {isDeleting ? "Deleting…" : "Delete story"}
-          </Button>
-        </div>
-      </dialog>
+        <strong className="font-semibold text-black">{title}</strong> will be removed
+        for every reader. This cannot be undone.
+      </ConfirmDialog>
     </>
   );
 };

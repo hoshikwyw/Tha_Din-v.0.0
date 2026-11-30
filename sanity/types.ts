@@ -532,6 +532,16 @@ export type CATEGORIES_QUERY_RESULT = Array<{
 }>;
 
 // Source: sanity/lib/queries.ts
+// Variable: CATEGORIES_ADMIN_QUERY
+// Query: *[_type == "category"] | order(title asc) {  _id,  title,  description,  "storyCount": count(*[_type == "news" && category._ref == ^._id])}
+export type CATEGORIES_ADMIN_QUERY_RESULT = Array<{
+  _id: string;
+  title: string | null;
+  description: string | null;
+  storyCount: number;
+}>;
+
+// Source: sanity/lib/queries.ts
 // Variable: NEWS_SITEMAP_QUERY
 // Query: *[_type == "news" && defined(slug.current)] | order(_updatedAt desc) {  _id,  _updatedAt}
 export type NEWS_SITEMAP_QUERY_RESULT = Array<{
@@ -560,6 +570,7 @@ declare global {
     "{\n  \"total\": count(*[_type == 'news' && author._ref == $id]),\n  \"items\": *[_type == 'news' && author._ref == $id] | order(_createdAt desc) [$start...$end] {\n    _id,\n    title,\n    slug,\n    _createdAt,\n    author->{\n        _id, name, image, bio\n    },\n    views,\n    description,\n    image,\n    category->{ _id, title, slug }\n  }\n}": NEWS_BY_AUTHOR_QUERY_RESULT;
     '*[_type == "playlist" && slug.current == $slug][0]{\n  _id,\n  title,\n  slug,\n  select[]->{\n    _id,\n    _createdAt,\n    title,\n    slug,\n    author->{\n      _id,\n      name,\n      slug,\n      image,\n      bio\n    },\n    views,\n    description,\n    category->{ _id, title, slug },\n    image,\n    pitch\n  }\n}': PLAYLIST_BY_SLUG_QUERY_RESULT;
     '*[_type == "category"] | order(title asc) {\n  _id,\n  title,\n  slug,\n  description\n}': CATEGORIES_QUERY_RESULT;
+    '*[_type == "category"] | order(title asc) {\n  _id,\n  title,\n  description,\n  "storyCount": count(*[_type == "news" && category._ref == ^._id])\n}': CATEGORIES_ADMIN_QUERY_RESULT;
     '*[_type == "news" && defined(slug.current)] | order(_updatedAt desc) {\n  _id,\n  _updatedAt\n}': NEWS_SITEMAP_QUERY_RESULT;
     '*[_type == "author"] | order(_updatedAt desc) {\n  _id,\n  _updatedAt\n}': AUTHORS_SITEMAP_QUERY_RESULT;
   }

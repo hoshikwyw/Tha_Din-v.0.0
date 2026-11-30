@@ -340,6 +340,10 @@
         @apply mt-6 flex flex-wrap items-center justify-center gap-2;
     }
 
+    .category-row {
+        @apply flex items-start gap-3 rounded-lg border border-border bg-white p-4;
+    }
+
     .confirm-dialog {
         @apply w-[calc(100%-2rem)] max-w-md rounded-2xl border border-border
                bg-white p-6 text-left text-black shadow-200;

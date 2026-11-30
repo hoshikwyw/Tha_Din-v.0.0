@@ -345,3 +345,138 @@ export const createCategory = async (
     });
   }
 };
+
+/** Categories appear in the home filters, both admin screens and story cards. */
+const revalidateCategories = () => {
+  // "layout" also refreshes every article page, which shows its category.
+  revalidatePath("/", "layout");
+};
+
+const isDocumentId = (id: unknown): id is string =>
+  typeof id === "string" && /^[A-Za-z0-9_-]+$/.test(id);
+
+export const updateCategory = async (
+  _prevState: ActionResponse,
+  form: FormData,
+  id: string,
+): Promise<ActionResponse> => {
+  const session = await requireAdmin();
+  if (!session) return parseServerActionResponse(UNAUTHORIZED);
+
+  let values;
+  try {
+    values = await categorySchema.parseAsync({
+      title: (form.get("title") as string)?.trim(),
+      description: (form.get("description") as string)?.trim() || undefined,
+    });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return parseServerActionResponse({
+        error: firstZodMessage(error),
+        status: "ERROR",
+      });
+    }
+    throw error;
+  }
+
+  try {
+    if (!isDocumentId(id)) throw new Error("invalid category id");
+
+    const existing = await writeClient.fetch<{
+      _id: string;
+      slug: string | null;
+    } | null>(
+      `*[_type == "category" && _id == $id][0]{ _id, "slug": slug.current }`,
+      { id },
+    );
+    if (!existing) {
+      return parseServerActionResponse({
+        error: "This category no longer exists.",
+        status: "ERROR",
+      });
+    }
+
+    const duplicateId = await writeClient.fetch<string | null>(
+      `*[_type == "category" && _id != $id && lower(title) == $title][0]._id`,
+      { id, title: values.title.toLowerCase() },
+    );
+    if (duplicateId) {
+      return parseServerActionResponse({
+        error: "Another category already has this name.",
+        status: "ERROR",
+      });
+    }
+
+    let patch = writeClient.patch(existing._id).set({ title: values.title });
+    patch = values.description
+      ? patch.set({ description: values.description })
+      : patch.unset(["description"]);
+    // The slug is the category's address (/?category=<slug>), so renaming
+    // keeps it — shared and bookmarked links go on working. It is only
+    // filled in for an older category that was saved without one.
+    if (!existing.slug) {
+      patch = patch.set({
+        slug: { _type: "slug", current: toSlug(values.title, "category") },
+      });
+    }
+    await patch.commit();
+
+    revalidateCategories();
+
+    return parseServerActionResponse({ _id: existing._id, error: "", status: "SUCCESS" });
+  } catch (error) {
+    console.error("[updateCategory] failed", error);
+
+    return parseServerActionResponse({
+      error: "Could not save this category. Please try again.",
+      status: "ERROR",
+    });
+  }
+};
+
+export const deleteCategory = async (id: string): Promise<ActionResponse> => {
+  const session = await requireAdmin();
+  if (!session) return parseServerActionResponse(UNAUTHORIZED);
+
+  try {
+    if (!isDocumentId(id)) throw new Error("invalid category id");
+
+    const category = await writeClient.fetch<{
+      _id: string;
+      storyCount: number;
+    } | null>(
+      `*[_type == "category" && _id == $id][0]{
+        _id,
+        "storyCount": count(*[_type == "news" && category._ref == ^._id])
+      }`,
+      { id },
+    );
+    if (!category) {
+      return parseServerActionResponse({
+        error: "This category no longer exists.",
+        status: "ERROR",
+      });
+    }
+
+    // Checked here as well as in the UI: every story must have a category,
+    // so one that is still in use is never deleted out from under them.
+    if (category.storyCount > 0) {
+      return parseServerActionResponse({
+        error: `${category.storyCount} ${category.storyCount === 1 ? "story still uses" : "stories still use"} this category. Move them to another category first.`,
+        status: "ERROR",
+      });
+    }
+
+    await writeClient.delete(category._id);
+    revalidateCategories();
+
+    return parseServerActionResponse({ error: "", status: "SUCCESS" });
+  } catch (error) {
+    console.error("[deleteCategory] failed", error);
+
+    return parseServerActionResponse({
+      error: "Could not delete this category. Please try again.",
+      status: "ERROR",
+    });
+  }
+};
