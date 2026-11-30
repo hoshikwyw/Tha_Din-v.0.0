@@ -511,31 +511,20 @@ export type ABOUT_QUERY_RESULT = {
 };
 
 // Source: sanity/lib/queries.ts
-// Variable: PLAYLIST_BY_SLUG_QUERY
-// Query: *[_type == "playlist" && slug.current == $slug][0]{  _id,  title,  slug,  select[]->{    _id,    _createdAt,    title,    slug,    author->{      _id,      name,      slug,      image,      bio    },    views,    description,    category->{ _id, title, slug },    image,    kind,    youtubeUrl,    pitch  }}
-export type PLAYLIST_BY_SLUG_QUERY_RESULT = {
-  _id: string;
-  title: string | null;
-  slug: Slug | null;
-  select: Array<{
+// Variable: RELATED_POSTS_QUERY
+// Query: {  "sameCategory": *[_type == "news" && defined(slug.current) && _id != $id      && defined($categoryId) && category._ref == $categoryId    ] | order(_createdAt desc)[0...3] {    _id, title, slug, _createdAt, views, description, image, kind, youtubeUrl,    category->{ _id, title, slug }  },  "latest": *[_type == "news" && defined(slug.current) && _id != $id]    | order(_createdAt desc)[0...6] {    _id, title, slug, _createdAt, views, description, image, kind, youtubeUrl,    category->{ _id, title, slug }  }}
+export type RELATED_POSTS_QUERY_RESULT = {
+  sameCategory: Array<{
     _id: string;
-    _createdAt: string;
     title: string | null;
-    slug: Slug | null;
-    author: {
-      _id: string;
-      name: string | null;
-      slug: null;
-      image: string | null;
-      bio: string | null;
-    } | null;
+    slug: {
+      _type: "slug";
+      current: string;
+      source?: string;
+    };
+    _createdAt: string;
     views: number | null;
     description: string | null;
-    category: {
-      _id: string;
-      title: string | null;
-      slug: Slug | null;
-    } | null;
     image: {
       asset?: SanityImageAssetReference;
       media?: unknown;
@@ -545,9 +534,51 @@ export type PLAYLIST_BY_SLUG_QUERY_RESULT = {
     } | null;
     kind: "project" | "vlog" | null;
     youtubeUrl: string | null;
-    pitch: Markdown | null;
-  }> | null;
-} | null;
+    category: {
+      _id: string;
+      title: string | null;
+      slug: Slug | null;
+    } | null;
+  }>;
+  latest: Array<{
+    _id: string;
+    title: string | null;
+    slug: {
+      _type: "slug";
+      current: string;
+      source?: string;
+    };
+    _createdAt: string;
+    views: number | null;
+    description: string | null;
+    image: {
+      asset?: SanityImageAssetReference;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      _type: "image";
+    } | null;
+    kind: "project" | "vlog" | null;
+    youtubeUrl: string | null;
+    category: {
+      _id: string;
+      title: string | null;
+      slug: Slug | null;
+    } | null;
+  }>;
+};
+
+// Source: sanity/lib/queries.ts
+// Variable: FEED_QUERY
+// Query: *[_type == "news" && defined(slug.current)]  | order(_createdAt desc)[0...30] {  _id,  title,  description,  kind,  _createdAt,  "category": category->title}
+export type FEED_QUERY_RESULT = Array<{
+  _id: string;
+  title: string | null;
+  description: string | null;
+  kind: "project" | "vlog" | null;
+  _createdAt: string;
+  category: string | null;
+}>;
 
 // Source: sanity/lib/queries.ts
 // Variable: CATEGORIES_QUERY
@@ -599,7 +630,8 @@ declare global {
     '\n    *[_type == "news" && _id == $id][0]{\n        _id, views\n    }\n': NEWS_VIEWS_QUERY_RESULT;
     '\n    *[_type == "author" && id == $id][0]{\n        _id,\n        id,\n        name,\n        username,\n        image,\n        bio\n    }\n': AUTHOR_BY_GITHUB_ID_QUERY_RESULT;
     '{\n  "owner": *[_type == "author"]{\n    _id,\n    name,\n    username,\n    image,\n    bio,\n    about,\n    youtubeUrl,\n    websiteUrl,\n    supportUrl,\n    supportNote,\n    "postCount": count(*[_type == "news" && author._ref == ^._id])\n  } | order(postCount desc, _id asc)[0],\n  "vlogCount": count(*[_type == "news" && defined(slug.current) && kind == "vlog"]),\n  "projectCount": count(*[_type == "news" && defined(slug.current) && kind != "vlog"]),\n  "latest": *[_type == "news" && defined(slug.current)] | order(_createdAt desc)[0...6] {\n    _id,\n    title,\n    slug,\n    _createdAt,\n    views,\n    description,\n    image,\n    kind,\n    youtubeUrl,\n    category->{ _id, title, slug }\n  }\n}': ABOUT_QUERY_RESULT;
-    '*[_type == "playlist" && slug.current == $slug][0]{\n  _id,\n  title,\n  slug,\n  select[]->{\n    _id,\n    _createdAt,\n    title,\n    slug,\n    author->{\n      _id,\n      name,\n      slug,\n      image,\n      bio\n    },\n    views,\n    description,\n    category->{ _id, title, slug },\n    image,\n    kind,\n    youtubeUrl,\n    pitch\n  }\n}': PLAYLIST_BY_SLUG_QUERY_RESULT;
+    '{\n  "sameCategory": *[_type == "news" && defined(slug.current) && _id != $id\n      && defined($categoryId) && category._ref == $categoryId\n    ] | order(_createdAt desc)[0...3] {\n    _id, title, slug, _createdAt, views, description, image, kind, youtubeUrl,\n    category->{ _id, title, slug }\n  },\n  "latest": *[_type == "news" && defined(slug.current) && _id != $id]\n    | order(_createdAt desc)[0...6] {\n    _id, title, slug, _createdAt, views, description, image, kind, youtubeUrl,\n    category->{ _id, title, slug }\n  }\n}': RELATED_POSTS_QUERY_RESULT;
+    '*[_type == "news" && defined(slug.current)]\n  | order(_createdAt desc)[0...30] {\n  _id,\n  title,\n  description,\n  kind,\n  _createdAt,\n  "category": category->title\n}': FEED_QUERY_RESULT;
     '*[_type == "category"] | order(title asc) {\n  _id,\n  title,\n  slug,\n  description\n}': CATEGORIES_QUERY_RESULT;
     '*[_type == "category"] | order(title asc) {\n  _id,\n  title,\n  description,\n  "storyCount": count(*[_type == "news" && category._ref == ^._id])\n}': CATEGORIES_ADMIN_QUERY_RESULT;
     '*[_type == "author"]{\n  _id,\n  websiteUrl,\n  supportUrl,\n  supportNote,\n  "postCount": count(*[_type == "news" && author._ref == ^._id])\n} | order(postCount desc, _id asc)[0]': OWNER_LINKS_QUERY_RESULT;

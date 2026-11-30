@@ -8,6 +8,7 @@ const FOOTER_LINKS = [
   { href: "/?kind=vlog", label: "Vlogs" },
   { href: "/?kind=project", label: "Projects" },
   { href: "/about", label: "About" },
+  { href: "/feed.xml", label: "RSS" },
   // A plain anchor to the top of the page; long articles end a long way down.
   { href: "#top", label: "Back to top" },
 ] as const;

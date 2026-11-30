@@ -170,30 +170,35 @@ export const ABOUT_QUERY = defineQuery(`{
   }
 }`);
 
-export const PLAYLIST_BY_SLUG_QUERY = defineQuery(`*[_type == "playlist" && slug.current == $slug][0]{
+/**
+ * Posts to suggest under a post: the newest from the same category, plus the
+ * newest overall to fill the row when that category is thin. The page merges
+ * the two lists. Chosen automatically, so a new post never needs anyone to
+ * remember to add it to a hand-kept list.
+ */
+export const RELATED_POSTS_QUERY = defineQuery(`{
+  "sameCategory": *[_type == "news" && defined(slug.current) && _id != $id
+      && defined($categoryId) && category._ref == $categoryId
+    ] | order(_createdAt desc)[0...3] {
+    _id, title, slug, _createdAt, views, description, image, kind, youtubeUrl,
+    category->{ _id, title, slug }
+  },
+  "latest": *[_type == "news" && defined(slug.current) && _id != $id]
+    | order(_createdAt desc)[0...6] {
+    _id, title, slug, _createdAt, views, description, image, kind, youtubeUrl,
+    category->{ _id, title, slug }
+  }
+}`);
+
+/** The newest posts for the RSS feed. */
+export const FEED_QUERY = defineQuery(`*[_type == "news" && defined(slug.current)]
+  | order(_createdAt desc)[0...30] {
   _id,
   title,
-  slug,
-  select[]->{
-    _id,
-    _createdAt,
-    title,
-    slug,
-    author->{
-      _id,
-      name,
-      slug,
-      image,
-      bio
-    },
-    views,
-    description,
-    category->{ _id, title, slug },
-    image,
-    kind,
-    youtubeUrl,
-    pitch
-  }
+  description,
+  kind,
+  _createdAt,
+  "category": category->title
 }`);
 
 export const CATEGORIES_QUERY = defineQuery(`*[_type == "category"] | order(title asc) {

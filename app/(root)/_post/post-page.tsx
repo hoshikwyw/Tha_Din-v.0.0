@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { formatDate } from "@/lib/utils";
 import { absoluteUrl, siteConfig } from "@/lib/site";
-import { client, contentCache } from "@/sanity/lib/client";
 import { getNewsById } from "@/sanity/lib/fetchers";
-import { PLAYLIST_BY_SLUG_QUERY } from "@/sanity/lib/queries";
 import { resolveCategorySlug, resolveCategoryTitle } from "@/sanity/lib/category";
 import { resolveImageUrl } from "@/sanity/lib/image";
 import ImageWithFallback from "@/components/shared/ImageWithFallback";
@@ -18,13 +16,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import View from "@/components/news/View";
 import StoryAdminActions from "@/components/news/StoryAdminActions";
 import SupportCard from "@/components/shared/SupportCard";
+import RelatedPosts from "@/components/news/RelatedPosts";
 import ShareButton from "@/components/news/ShareButton";
 import ReadingProgress from "@/components/news/ReadingProgress";
 import YouTubePlayer from "@/components/news/YouTubePlayer";
 import { youtubeId, youtubeThumbnail } from "@/lib/youtube";
 import { postHref, postKind } from "@/lib/posts";
 import type { PostKind } from "@/lib/validation";
-import NewsCard, { NewsCardType } from "@/components/news/NewsCard";
 
 const md = markdownit();
 
@@ -123,10 +121,7 @@ export async function postMetadata(id: string): Promise<Metadata> {
 }
 
 export const PostPage = async ({ id, kind }: { id: string; kind: PostKind }) => {
-  const [post, playlist] = await Promise.all([
-    getNewsById(id),
-    client.fetch(PLAYLIST_BY_SLUG_QUERY, { slug: "hot-feed" }, contentCache),
-  ]);
+  const post = await getNewsById(id);
 
   if (!post) return notFound();
 
@@ -134,7 +129,6 @@ export const PostPage = async ({ id, kind }: { id: string; kind: PostKind }) => 
   // address, so each post has exactly one URL for search engines and sharing.
   if (postKind(post.kind) !== kind) permanentRedirect(postHref(post));
 
-  const suggestPosts = playlist?.select ?? [];
   const parsedContent = sanitizeHtml(md.render(post?.pitch || ""), ARTICLE_HTML);
   // 16:9 to match how it renders — the old 600x600 square was being letterboxed.
   const thumbnail = resolveImageUrl(post.image, { width: 1200, height: 675 });
@@ -382,21 +376,10 @@ export const PostPage = async ({ id, kind }: { id: string; kind: PostKind }) => 
         )}
       </article>
 
-      {/* Wider than the reading column: this is a grid of cards, not prose. */}
-      {suggestPosts.length > 0 && (
-        <div className="more-stories">
-          <section className="section_container" aria-labelledby="more-stories-heading">
-            <h2 id="more-stories-heading" className="text-26-semibold">
-              More to watch and read
-            </h2>
-            <ul className="mt-6 card_grid">
-              {suggestPosts.map((suggested: NewsCardType) => (
-                <NewsCard key={suggested._id} post={suggested} />
-              ))}
-            </ul>
-          </section>
-        </div>
-      )}
+      {/* Streams in after the article, so the suggestions never delay it. */}
+      <Suspense fallback={null}>
+        <RelatedPosts id={id} categoryId={post.category?._id} />
+      </Suspense>
     </div>
   );
 };

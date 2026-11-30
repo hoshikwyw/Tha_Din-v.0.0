@@ -98,6 +98,16 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        {/* Lets browsers and feed readers discover the RSS feed from any page.
+            Written here rather than in `metadata.alternates`: a page that sets
+            its own canonical URL replaces that whole object, which silently
+            dropped the feed link from nearly every page. */}
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title={siteConfig.name}
+          href="/feed.xml"
+        />
       </head>
       <body className={workSans.variable} suppressHydrationWarning>
         {/* Bridges the gap between a link click and the segment's loading.tsx
