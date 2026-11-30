@@ -16,7 +16,7 @@ const SearchForm = ({
   return (
     <Form action="/" scroll={false} className="search-form">
       <label htmlFor="search-query" className="sr-only">
-        Search news
+        Search posts
       </label>
 
       {/*
@@ -43,7 +43,7 @@ const SearchForm = ({
         key={query}
         defaultValue={query}
         className="search-input"
-        placeholder="Search news"
+        placeholder="Search vlogs and projects"
       />
       <div className="flex gap-2 shrink-0">
         {query && <SearchFormReset />}

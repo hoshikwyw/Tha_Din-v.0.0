@@ -11,6 +11,7 @@
 export const ALLOWED_IMAGE_HOSTS = [
   "cdn.sanity.io", // Sanity asset CDN — every uploaded image
   "avatars.githubusercontent.com", // GitHub profile pictures from the auth provider
+  "i.ytimg.com", // YouTube video thumbnails, the default cover for a vlog
 ] as const;
 
 export const isAllowedImageSrc = (src: string | null | undefined): boolean => {

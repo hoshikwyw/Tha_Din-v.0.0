@@ -8,7 +8,7 @@ import { resolveCategorySlug, resolveCategoryTitle } from "@/sanity/lib/category
 import { resolveImageUrl } from "@/sanity/lib/image";
 import ImageWithFallback from "@/components/shared/ImageWithFallback";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Github } from "lucide-react";
 import { notFound } from "next/navigation";
 import React, { Suspense } from "react";
 import markdownit from "markdown-it";
@@ -19,6 +19,8 @@ import View from "@/components/news/View";
 import StoryAdminActions from "@/components/news/StoryAdminActions";
 import ShareButton from "@/components/news/ShareButton";
 import ReadingProgress from "@/components/news/ReadingProgress";
+import YouTubePlayer from "@/components/news/YouTubePlayer";
+import { youtubeId, youtubeThumbnail } from "@/lib/youtube";
 import NewsCard, { NewsCardType } from "@/components/news/NewsCard";
 
 const md = markdownit();
@@ -85,7 +87,7 @@ export async function generateMetadata({
   }
 
   const url = absoluteUrl(`/news/${id}`);
-  const image = ogImageFor(post.image);
+  const image = ogImageFor(post.image) ?? youtubeThumbnail(post.youtubeUrl);
   const description = post.description ?? siteConfig.description;
 
   return {
@@ -131,10 +133,13 @@ const NewsDetailPage = async ({
   const parsedContent = sanitizeHtml(md.render(post?.pitch || ""), ARTICLE_HTML);
   // 16:9 to match how it renders — the old 600x600 square was being letterboxed.
   const thumbnail = resolveImageUrl(post.image, { width: 1200, height: 675 });
-  const ogImage = ogImageFor(post.image);
+  const ogImage = ogImageFor(post.image) ?? youtubeThumbnail(post.youtubeUrl);
   const categoryTitle = resolveCategoryTitle(post.category);
   const categorySlug = resolveCategorySlug(post.category);
   const minutes = readingMinutes(post.pitch || "");
+  const videoId = post.kind === "vlog" ? youtubeId(post.youtubeUrl) : null;
+  const techStack = post.techStack ?? [];
+  const hasProjectFacts = techStack.length > 0 || Boolean(post.demoUrl || post.repoUrl);
 
   // NewsArticle structured data — what makes an article eligible for Google
   // News and rich results.
@@ -186,7 +191,7 @@ const NewsDetailPage = async ({
               readers often arrive here directly from a shared link. */}
           <Link href="/" className="back-link">
             <ArrowLeft className="size-4" aria-hidden="true" />
-            All news
+            All posts
           </Link>
 
           {categoryTitle &&
@@ -255,20 +260,70 @@ const NewsDetailPage = async ({
           </Suspense>
         </header>
 
-        {thumbnail && (
-          <div className="article-hero">
-            <ImageWithFallback
-              src={thumbnail}
-              // Decorative here: the headline directly above already names
-              // the story, so repeating it as alt text is read out twice.
-              alt=""
-              width={1200}
-              height={675}
-              className="w-full aspect-[16/9] object-cover"
-              sizes="(max-width: 704px) 100vw, 704px"
-              priority
+        {videoId ? (
+          // The video is the point of a vlog, so it takes the picture's place.
+          <div className="article-hero youtube-player">
+            <YouTubePlayer
+              videoId={videoId}
+              title={post.title ?? "Video"}
+              poster={thumbnail}
             />
           </div>
+        ) : (
+          thumbnail && (
+            <div className="article-hero">
+              <ImageWithFallback
+                src={thumbnail}
+                // Decorative here: the headline directly above already names
+                // the story, so repeating it as alt text is read out twice.
+                alt=""
+                width={1200}
+                height={675}
+                className="w-full aspect-[16/9] object-cover"
+                sizes="(max-width: 704px) 100vw, 704px"
+                priority
+              />
+            </div>
+          )
+        )}
+
+        {/* What a visitor wants from a project before reading about it: what
+            it is built with, and where to try it or read the code. */}
+        {hasProjectFacts && (
+          <aside className="project-facts" aria-label="Project details">
+            {techStack.length > 0 && (
+              <div>
+                <p className="eyebrow text-black-100">Built with</p>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {techStack.map((item) => (
+                    <li key={item} className="tech-chip">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {(post.demoUrl || post.repoUrl) && (
+              <div className="flex flex-wrap gap-2">
+                {post.demoUrl && (
+                  <Button asChild size="sm">
+                    <a href={post.demoUrl} target="_blank" rel="noopener noreferrer">
+                      Live demo
+                      <ArrowUpRight aria-hidden="true" />
+                    </a>
+                  </Button>
+                )}
+                {post.repoUrl && (
+                  <Button asChild variant="outline" size="sm">
+                    <a href={post.repoUrl} target="_blank" rel="noopener noreferrer">
+                      <Github aria-hidden="true" />
+                      Source code
+                    </a>
+                  </Button>
+                )}
+              </div>
+            )}
+          </aside>
         )}
 
         <div className="article-body">

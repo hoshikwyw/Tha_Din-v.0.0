@@ -6,9 +6,11 @@ import slugify from "slugify";
 import { parseServerActionResponse } from "./utils";
 import { requireAdmin } from "./admin";
 import {
+  blankToUndefined,
   categorySchema,
   newsEditSchema,
   newsFormSchema,
+  parseTechStack,
   pickedFile,
 } from "./validation";
 import { writeClient } from "@/sanity/lib/write-client";
@@ -38,6 +40,53 @@ const toSlug = (title: string, prefix: string) =>
   slugify(title, { lower: true, strict: true }) ||
   `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 
+/** The fields both the create and edit forms submit, read off the FormData. */
+const readPostForm = (form: FormData, pitch: string) => ({
+  kind: form.get("kind"),
+  title: form.get("title"),
+  description: form.get("description"),
+  category: form.get("category"),
+  image: pickedFile(form.get("image")),
+  pitch,
+  youtubeUrl: blankToUndefined(form.get("youtubeUrl")),
+  techStack: blankToUndefined(form.get("techStack")),
+  demoUrl: blankToUndefined(form.get("demoUrl")),
+  repoUrl: blankToUndefined(form.get("repoUrl")),
+});
+
+type PostInput = {
+  kind: "vlog" | "project";
+  youtubeUrl?: string;
+  techStack?: string;
+  demoUrl?: string;
+  repoUrl?: string;
+};
+
+/**
+ * The kind-specific fields to store. Fields belonging to the other kind are
+ * left out, so switching a post from project to vlog does not leave a stale
+ * demo link behind — see `staleKindFields`.
+ */
+const kindFields = (values: PostInput): Record<string, unknown> =>
+  values.kind === "vlog"
+    ? { kind: "vlog", youtubeUrl: values.youtubeUrl }
+    : {
+        kind: "project",
+        techStack: parseTechStack(values.techStack),
+        ...(values.demoUrl ? { demoUrl: values.demoUrl } : {}),
+        ...(values.repoUrl ? { repoUrl: values.repoUrl } : {}),
+      };
+
+/** Fields to clear on save: the other kind's, and any link that was emptied. */
+const staleKindFields = (values: PostInput): string[] =>
+  values.kind === "vlog"
+    ? ["techStack", "demoUrl", "repoUrl"]
+    : [
+        "youtubeUrl",
+        ...(values.demoUrl ? [] : ["demoUrl"]),
+        ...(values.repoUrl ? [] : ["repoUrl"]),
+      ];
+
 /** Turn a ZodError into the single message most useful to the user. */
 const firstZodMessage = (error: z.ZodError) =>
   error.issues[0]?.message ?? "Please check your inputs and try again";
@@ -60,13 +109,7 @@ export const createNews = async (
   // called directly with any payload.
   let values;
   try {
-    values = await newsFormSchema.parseAsync({
-      title: form.get("title"),
-      description: form.get("description"),
-      category: form.get("category"),
-      image: form.get("image"),
-      pitch,
-    });
+    values = await newsFormSchema.parseAsync(readPostForm(form, pitch));
   } catch (error) {
     if (error instanceof z.ZodError) {
       return parseServerActionResponse({
@@ -80,20 +123,28 @@ export const createNews = async (
   const slug = toSlug(values.title, "story");
 
   try {
-    const imageAsset = await writeClient.assets.upload("image", values.image, {
-      filename: values.image.name,
-    });
+    // A vlog may have no cover of its own; it borrows the video's thumbnail.
+    const imageAsset = values.image
+      ? await writeClient.assets.upload("image", values.image, {
+          filename: values.image.name,
+        })
+      : null;
 
     const result = await writeClient.create({
       _type: "news",
+      ...kindFields(values),
       title: values.title,
       description: values.description,
       views: 0,
       category: { _type: "reference", _ref: values.category },
-      image: {
-        _type: "image",
-        asset: { _type: "reference", _ref: imageAsset._id },
-      },
+      ...(imageAsset
+        ? {
+            image: {
+              _type: "image",
+              asset: { _type: "reference", _ref: imageAsset._id },
+            },
+          }
+        : {}),
       slug: { _type: "slug", current: slug },
       author: { _type: "reference", _ref: session.id },
       pitch: values.pitch,
@@ -164,13 +215,7 @@ export const updateNews = async (
 
   let values;
   try {
-    values = await newsEditSchema.parseAsync({
-      title: form.get("title"),
-      description: form.get("description"),
-      category: form.get("category"),
-      image: pickedFile(form.get("image")),
-      pitch,
-    });
+    values = await newsEditSchema.parseAsync(readPostForm(form, pitch));
   } catch (error) {
     if (error instanceof z.ZodError) {
       return parseServerActionResponse({
@@ -191,6 +236,7 @@ export const updateNews = async (
     }
 
     const changes: Record<string, unknown> = {
+      ...kindFields(values),
       title: values.title,
       description: values.description,
       category: { _type: "reference", _ref: values.category },
@@ -209,7 +255,11 @@ export const updateNews = async (
       };
     }
 
-    await writeClient.patch(story._id).set(changes).commit();
+    await writeClient
+      .patch(story._id)
+      .set(changes)
+      .unset(staleKindFields(values))
+      .commit();
     revalidateStory(story);
 
     return parseServerActionResponse({

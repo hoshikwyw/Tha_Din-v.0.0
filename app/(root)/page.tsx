@@ -64,7 +64,7 @@ export async function generateMetadata({
 
   if (category) {
     return {
-      title: `${category.replace(/-/g, " ")} news${pageSuffix}`,
+      title: `${category.replace(/-/g, " ")}${pageSuffix}`,
       description: `The latest ${category.replace(/-/g, " ")} stories on ${siteConfig.name}.`,
       alternates: { canonical: absoluteUrl(canonicalPath) },
       robots: { index: activeSort === DEFAULT_SORT, follow: true },
@@ -127,7 +127,7 @@ export default async function Home({
   // reader sees what they are looking at without scrolling past a hero.
   const filterHeading = query
     ? `Search results for "${query}"`
-    : `${activeCategory?.title ?? category?.replace(/-/g, " ") ?? ""} news`;
+    : (activeCategory?.title ?? category?.replace(/-/g, " ") ?? "");
 
   // Under a "Search results for…" header, "Latest stories" read oddly.
   const listHeading = query
@@ -156,12 +156,12 @@ export default async function Home({
               {query ? "Search" : category ? "Category" : siteConfig.name}
             </p>
             <h1 className="heading">
-              {isFiltered ? filterHeading : "Curated news highlights"}
+              {isFiltered ? filterHeading : "Vlogs & project notes"}
             </h1>
             {!isFiltered && (
               <p className="sub-heading">
-                Stories that spark curiosity and innovation, across technology,
-                healthcare and industry.
+                Videos from what I am up to, and write-ups of the things I
+                build: what I made, how it works and what I learned.
               </p>
             )}
           </div>

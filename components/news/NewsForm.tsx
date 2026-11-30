@@ -3,7 +3,7 @@
 import React, { startTransition, useActionState, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import MDEditor from "@uiw/react-md-editor"
-import { Save, Send, X } from 'lucide-react'
+import { FolderGit2, Save, Send, Video, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { z } from 'zod'
 import FormField, { fieldA11y } from '@/components/shared/FormField'
@@ -21,12 +21,18 @@ import { Textarea } from '@/components/ui/textarea'
 import { useFormFeedback } from '@/hooks/use-form-feedback'
 import { createNews, updateNews, type ActionResponse } from '@/lib/actions'
 import {
+    blankToUndefined,
+    DEFAULT_POST_KIND,
     DESCRIPTION_MAX,
     firstFieldErrors,
+    imageSchema,
     newsEditSchema,
     newsFormSchema,
     pickedFile,
+    POST_KINDS,
+    TECH_STACK_MAX,
     TITLE_MAX,
+    type PostKind,
 } from '@/lib/validation'
 
 type CategoryOption = { _id: string; title: string | null }
@@ -42,16 +48,26 @@ export type EditableStory = {
     categoryId: string
     /** The cover image the story has now, shown until another is chosen. */
     imageUrl: string | null
+    kind: PostKind
+    youtubeUrl: string
+    /** Comma-separated, the way it is typed in the form. */
+    techStack: string
+    demoUrl: string
+    repoUrl: string
 }
 
 const INITIAL_STATE: ActionResponse = { error: "", status: "INITIAL" }
 
 /** Visual order of the fields — used to focus the first one that failed. */
-const FIELD_ORDER = ["title", "description", "category", "image", "pitch"] as const
+const FIELD_ORDER = [
+    "title", "description", "category", "youtubeUrl", "techStack", "demoUrl", "repoUrl", "image", "pitch",
+] as const
 
 const HINTS = {
     description: "One or two sentences. Shown on cards and in search results.",
     image: "JPG, PNG, GIF or WebP, up to 5 MB. A 16:9 photo works best.",
+    youtubeUrl: "Paste the link from YouTube's Share button or the address bar.",
+    techStack: "Separate with commas, e.g. Next.js, Tailwind, Sanity.",
     pitch: "Markdown is supported. Images need an https:// address.",
 }
 
@@ -73,6 +89,11 @@ const NewsForm = ({
     const [description, setDescription] = useState(story?.description ?? "")
     const [pitch, setPitch] = useState(story?.pitch ?? "")
     const [category, setCategory] = useState(story?.categoryId ?? "")
+    const [kind, setKind] = useState<PostKind>(story?.kind ?? DEFAULT_POST_KIND)
+    const [youtubeUrl, setYoutubeUrl] = useState(story?.youtubeUrl ?? "")
+    const [techStack, setTechStack] = useState(story?.techStack ?? "")
+    const [demoUrl, setDemoUrl] = useState(story?.demoUrl ?? "")
+    const [repoUrl, setRepoUrl] = useState(story?.repoUrl ?? "")
     const [image, setImage] = useState<SelectedImage | null>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
     const { notifyPending, notifySuccess, notifyError } = useFormFeedback()
@@ -117,8 +138,13 @@ const NewsForm = ({
           description !== story.description ||
           pitch !== story.pitch ||
           category !== story.categoryId ||
+          kind !== story.kind ||
+          youtubeUrl !== story.youtubeUrl ||
+          techStack !== story.techStack ||
+          demoUrl !== story.demoUrl ||
+          repoUrl !== story.repoUrl ||
           Boolean(image)
-        : Boolean(title || description || pitch || image)
+        : Boolean(title || description || pitch || image || youtubeUrl || techStack || demoUrl || repoUrl)
     useEffect(() => {
         if (!isDirty) return
         const warn = (event: BeforeUnloadEvent) => event.preventDefault()
@@ -140,7 +166,7 @@ const NewsForm = ({
 
         // Check size and type the moment a file is picked, rather than after
         // the whole form has been filled in and submitted.
-        const check = newsFormSchema.shape.image.safeParse(file)
+        const check = imageSchema.safeParse(file)
         if (!check.success) {
             setErrors((current) => ({
                 ...current,
@@ -160,16 +186,18 @@ const NewsForm = ({
     ): Promise<ActionResponse> => {
         try {
             const values = {
+                kind: formData.get("kind"),
                 title: formData.get("title"),
                 description: formData.get("description"),
                 category: formData.get("category"),
+                image: pickedFile(formData.get("image")),
                 pitch,
+                youtubeUrl: blankToUndefined(formData.get("youtubeUrl")),
+                techStack: blankToUndefined(formData.get("techStack")),
+                demoUrl: blankToUndefined(formData.get("demoUrl")),
+                repoUrl: blankToUndefined(formData.get("repoUrl")),
             }
-            if (story) {
-                await newsEditSchema.parseAsync({ ...values, image: pickedFile(formData.get("image")) })
-            } else {
-                await newsFormSchema.parseAsync({ ...values, image: formData.get("image") })
-            }
+            await (story ? newsEditSchema : newsFormSchema).parseAsync(values)
 
             setErrors({})
 
@@ -248,6 +276,42 @@ const NewsForm = ({
         // noValidate: validation messages come from the schema, so every field
         // reports problems the same way instead of mixing in browser bubbles.
         <form onSubmit={handleSubmit} noValidate className='news-form'>
+            {/* First, because it decides which fields appear below. */}
+            <fieldset>
+                <legend className='form-label'>What are you posting?</legend>
+                <input type="hidden" name="kind" value={kind} />
+                <div className='kind-switch' role='radiogroup' aria-label='Kind of post'>
+                    {POST_KINDS.map((option) => {
+                        const Icon = option.value === "vlog" ? Video : FolderGit2
+                        const selected = kind === option.value
+                        return (
+                            <button
+                                key={option.value}
+                                type='button'
+                                role='radio'
+                                aria-checked={selected}
+                                className='kind-switch_option'
+                                onClick={() => {
+                                    setKind(option.value)
+                                    // Errors for fields that are about to disappear.
+                                    setErrors({})
+                                }}
+                            >
+                                <Icon className='size-5' aria-hidden='true' />
+                                <span>
+                                    <span className='block font-semibold text-black'>{option.label}</span>
+                                    <span className='block text-[13px] text-black-100'>
+                                        {option.value === "vlog"
+                                            ? "A YouTube video with notes"
+                                            : "A write-up of something you built"}
+                                    </span>
+                                </span>
+                            </button>
+                        )
+                    })}
+                </div>
+            </fieldset>
+
             <FormField
                 id="title"
                 label="Title"
@@ -264,7 +328,7 @@ const NewsForm = ({
                         setTitle(e.target.value)
                         clearError("title")
                     }}
-                    placeholder='e.g. City council approves new transit plan'
+                    placeholder={kind === "vlog" ? 'e.g. A week of building in public' : 'e.g. How I built my portfolio site'}
                     {...fieldA11y("title", errors.title)}
                 />
             </FormField>
@@ -319,12 +383,98 @@ const NewsForm = ({
                 </Select>
             </FormField>
 
+            {kind === "vlog" ? (
+                <FormField
+                    id="youtubeUrl"
+                    label="YouTube link"
+                    hint={HINTS.youtubeUrl}
+                    error={errors.youtubeUrl}
+                >
+                    <Input
+                        id='youtubeUrl'
+                        name='youtubeUrl'
+                        type='url'
+                        inputMode='url'
+                        required
+                        value={youtubeUrl}
+                        onChange={(e) => {
+                            setYoutubeUrl(e.target.value)
+                            clearError("youtubeUrl")
+                        }}
+                        placeholder='https://www.youtube.com/watch?v=…'
+                        {...fieldA11y("youtubeUrl", errors.youtubeUrl, HINTS.youtubeUrl)}
+                    />
+                </FormField>
+            ) : (
+                <>
+                    <FormField
+                        id="techStack"
+                        label="Tech stack"
+                        optional
+                        hint={HINTS.techStack}
+                        error={errors.techStack}
+                    >
+                        <Input
+                            id='techStack'
+                            name='techStack'
+                            maxLength={TECH_STACK_MAX}
+                            value={techStack}
+                            onChange={(e) => {
+                                setTechStack(e.target.value)
+                                clearError("techStack")
+                            }}
+                            placeholder='Next.js, Tailwind, Sanity'
+                            {...fieldA11y("techStack", errors.techStack, HINTS.techStack)}
+                        />
+                    </FormField>
+
+                    <div className='grid gap-7 sm:grid-cols-2 sm:gap-5'>
+                        <FormField id="demoUrl" label="Live demo link" optional error={errors.demoUrl}>
+                            <Input
+                                id='demoUrl'
+                                name='demoUrl'
+                                type='url'
+                                inputMode='url'
+                                value={demoUrl}
+                                onChange={(e) => {
+                                    setDemoUrl(e.target.value)
+                                    clearError("demoUrl")
+                                }}
+                                placeholder='https://…'
+                                {...fieldA11y("demoUrl", errors.demoUrl)}
+                            />
+                        </FormField>
+                        <FormField id="repoUrl" label="Source code link" optional error={errors.repoUrl}>
+                            <Input
+                                id='repoUrl'
+                                name='repoUrl'
+                                type='url'
+                                inputMode='url'
+                                value={repoUrl}
+                                onChange={(e) => {
+                                    setRepoUrl(e.target.value)
+                                    clearError("repoUrl")
+                                }}
+                                placeholder='https://github.com/…'
+                                {...fieldA11y("repoUrl", errors.repoUrl)}
+                            />
+                        </FormField>
+                    </div>
+                </>
+            )}
+
             <FormField
                 id="image"
                 label="Cover image"
-                hint={isEdit ? `${HINTS.image} Leave empty to keep the current image.` : HINTS.image}
+                hint={
+                    isEdit
+                        ? `${HINTS.image} Leave empty to keep the current image.`
+                        : kind === "vlog"
+                            ? `${HINTS.image} Leave empty to use the video's thumbnail.`
+                            : HINTS.image
+                }
                 error={errors.image}
-                optional={isEdit}
+                optional={isEdit || kind === "vlog"}
             >
                 <input
                     ref={fileInputRef}
@@ -333,7 +483,7 @@ const NewsForm = ({
                     type='file'
                     accept='image/jpeg,image/png,image/gif,image/webp'
                     className='form-file'
-                    required={!isEdit}
+                    required={!isEdit && kind === "project"}
                     onChange={handleImageChange}
                     {...fieldA11y("image", errors.image, HINTS.image)}
                 />

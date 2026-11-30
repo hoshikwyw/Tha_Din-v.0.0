@@ -6,6 +6,8 @@ import { requireAdmin } from '@/lib/admin'
 import { client } from '@/sanity/lib/client'
 import { resolveImageUrl } from '@/sanity/lib/image'
 import { CATEGORIES_QUERY, NEWS_EDIT_QUERY } from '@/sanity/lib/queries'
+import { DEFAULT_POST_KIND } from '@/lib/validation'
+import { youtubeThumbnail } from '@/lib/youtube'
 
 // Admin-only screen: keep it out of search results entirely.
 export const metadata: Metadata = {
@@ -48,7 +50,14 @@ const EditNewsPage = async ({ params }: { params: Promise<{ id: string }> }) => 
                     description: story.description ?? '',
                     pitch: story.pitch ?? '',
                     categoryId: story.categoryId ?? '',
-                    imageUrl: resolveImageUrl(story.image, { width: 240, height: 150 }),
+                    imageUrl:
+                        resolveImageUrl(story.image, { width: 240, height: 150 }) ??
+                        youtubeThumbnail(story.youtubeUrl),
+                    kind: story.kind === 'vlog' ? 'vlog' : DEFAULT_POST_KIND,
+                    youtubeUrl: story.youtubeUrl ?? '',
+                    techStack: (story.techStack ?? []).join(', '),
+                    demoUrl: story.demoUrl ?? '',
+                    repoUrl: story.repoUrl ?? '',
                 }}
             />
         </>

@@ -29,21 +29,35 @@ type Props = Omit<ImageProps, "src" | "alt"> & {
   alt?: string;
   /** Which placeholder to show when there is no usable image. */
   variant?: keyof typeof FALLBACKS;
+  /** A second address to try if the first fails, before the placeholder. */
+  fallbackSrc?: string | null;
 };
 
-const ImageWithFallback = ({ src, alt, variant = "image", className, ...rest }: Props) => {
-  const [errored, setErrored] = useState(false);
+const ImageWithFallback = ({
+  src,
+  alt,
+  variant = "image",
+  fallbackSrc,
+  className,
+  ...rest
+}: Props) => {
+  // How many addresses have failed so far: 0 = showing `src`, 1 = showing
+  // `fallbackSrc`, 2 = showing the placeholder.
+  const [failures, setFailures] = useState(0);
 
   // A src on a host missing from `remotePatterns` makes next/image throw during
-  // render, so it is screened here rather than left to the runtime error.
-  const usable = isAllowedImageSrc(src) && !errored;
+  // render, so each candidate is screened here rather than left to the runtime
+  // error.
+  const candidates = [src, fallbackSrc].filter((candidate) => isAllowedImageSrc(candidate));
+  const current = candidates[failures] ?? null;
+  const usable = current !== null;
 
   return (
     <Image
       {...rest}
-      src={usable ? (src as string) : FALLBACKS[variant]}
+      src={usable ? (current as string) : FALLBACKS[variant]}
       alt={alt ?? ""}
-      onError={() => setErrored(true)}
+      onError={() => setFailures((count) => count + 1)}
       unoptimized={!usable}
       // The placeholder is a small drawing: centre it rather than stretching
       // it to cover the box the way a photo would be.

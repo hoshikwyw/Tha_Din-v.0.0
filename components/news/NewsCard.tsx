@@ -1,11 +1,12 @@
 import { cn, formatCount, formatShortDate } from "@/lib/utils";
-import { EyeIcon } from "lucide-react";
+import { EyeIcon, Play } from "lucide-react";
 import ImageWithFallback from "@/components/shared/ImageWithFallback";
 import Link from "next/link";
 import React from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { resolveCategorySlug, resolveCategoryTitle } from "@/sanity/lib/category";
 import { resolveImageUrl } from "@/sanity/lib/image";
+import { youtubeCover } from "@/lib/youtube";
 
 /**
  * Only the fields the card reads. It used to be derived from the full `News`
@@ -21,6 +22,8 @@ export type NewsCardType = {
   views?: number | null;
   /** Sanity image object, or a bare URL string on legacy documents. */
   image?: unknown;
+  kind?: string | null;
+  youtubeUrl?: string | null;
   author?: {
     _id: string;
     name?: string | null;
@@ -53,19 +56,24 @@ type NewsCardProps = {
 const NewsCard = ({ post, featured = false, priority = false }: NewsCardProps) => {
   const { _createdAt, views, author, title, category, _id, image, description } =
     post;
+  const imageSize = featured
+    ? { width: 1200, height: 750 }
+    : { width: 800, height: 500 };
+  const isVlog = post.kind === "vlog";
+  // A vlog without its own cover shows the video's thumbnail.
+  const ownCover = resolveImageUrl(image, imageSize);
+  const videoCover = ownCover ? null : youtubeCover(post.youtubeUrl);
 
   const categoryTitle = resolveCategoryTitle(category);
   const categorySlug = resolveCategorySlug(category);
   const href = `/news/${_id}`;
-  const imageSize = featured
-    ? { width: 1200, height: 750 }
-    : { width: 800, height: 500 };
 
   return (
     <li className={cn("news-card group", featured && "news-card--featured")}>
       <div className="news-card_media">
         <ImageWithFallback
-          src={resolveImageUrl(image, imageSize)}
+          src={ownCover ?? videoCover?.src}
+          fallbackSrc={videoCover?.fallbackSrc}
           alt=""
           className="news-card_img"
           {...imageSize}
@@ -78,12 +86,19 @@ const NewsCard = ({ post, featured = false, priority = false }: NewsCardProps) =
               : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
           }
         />
+        {/* Marks a video at a glance, the way every video site does. */}
+        {isVlog && (
+          <span className="news-card_play" aria-hidden="true">
+            <Play className="size-1/2 translate-x-[6%]" fill="currentColor" strokeWidth={0} />
+          </span>
+        )}
       </div>
 
       <div className="news-card_body">
         <div className="news-card_meta">
           {/* Says why this one is bigger than the rest. */}
           {featured && <span className="news-card_badge">Featured</span>}
+          {isVlog && <span className="sr-only">Vlog. </span>}
           {categoryTitle &&
             (categorySlug ? (
               <Link

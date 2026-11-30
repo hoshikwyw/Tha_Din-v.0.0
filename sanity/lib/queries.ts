@@ -39,6 +39,8 @@ export const NEWS_LATEST_QUERY =
         views,
         description,
         image,
+        kind,
+        youtubeUrl,
         category->{ _id, title, slug }
     }
   }`);
@@ -64,6 +66,8 @@ export const NEWS_POPULAR_QUERY =
         views,
         description,
         image,
+        kind,
+        youtubeUrl,
         category->{ _id, title, slug }
     }
   }`);
@@ -80,8 +84,13 @@ export const  NEWS_BY_ID_QUERY = defineQuery(`*[_type == "news" && _id == $id][0
         views,
         description,
         image,
+        kind,
+        youtubeUrl,
         category->{ _id, title, slug },
         pitch,
+        techStack,
+        demoUrl,
+        repoUrl,
         facebookLink,
         tiktokLink,
         instagramLink
@@ -94,6 +103,11 @@ export const NEWS_EDIT_QUERY = defineQuery(`*[_type == "news" && _id == $id][0]{
         description,
         pitch,
         image,
+        kind,
+        youtubeUrl,
+        techStack,
+        demoUrl,
+        repoUrl,
         "categoryId": category._ref
     }`)
 
@@ -139,6 +153,8 @@ export const NEWS_BY_AUTHOR_QUERY = defineQuery(`{
     views,
     description,
     image,
+    kind,
+    youtubeUrl,
     category->{ _id, title, slug }
   }
 }`);
@@ -163,6 +179,8 @@ export const PLAYLIST_BY_SLUG_QUERY = defineQuery(`*[_type == "playlist" && slug
     description,
     category->{ _id, title, slug },
     image,
+    kind,
+    youtubeUrl,
     pitch
   }
 }`);

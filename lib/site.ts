@@ -20,9 +20,11 @@ const resolveSiteUrl = (): string => {
 
 export const siteConfig = {
   name: "Tha Din",
-  title: "Tha Din — Curated News Highlights",
+  // The name is a placeholder until a new one is chosen; change it here and
+  // it updates the navbar, footer, page titles and social previews.
+  title: "Tha Din — Vlogs & Projects",
   description:
-    "Curated news covering the conflict in Myanmar, alongside technology, healthcare and industry developments.",
+    "Vlogs and write-ups of the projects I build: what I made, how it works and what I learned.",
   url: resolveSiteUrl(),
   locale: "en_US",
 } as const;

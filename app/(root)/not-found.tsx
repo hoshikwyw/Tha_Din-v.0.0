@@ -15,7 +15,7 @@ export default function NotFound() {
       </p>
 
       <Button asChild className="mt-8">
-        <Link href="/">Browse all news</Link>
+        <Link href="/">Browse all posts</Link>
       </Button>
     </section>
   );

@@ -505,6 +505,33 @@
                sm:mx-0 sm:rounded-xl sm:border sm:border-border;
     }
 
+    /* Holds the 16:9 shape whether it shows the poster or the player. */
+    .youtube-player {
+        @apply relative aspect-video bg-black;
+    }
+
+    .youtube-player_poster {
+        @apply absolute inset-0 block h-full w-full cursor-pointer;
+    }
+
+    .youtube-player_button {
+        @apply absolute left-1/2 top-1/2 grid place-items-center size-16
+               -translate-x-1/2 -translate-y-1/2 rounded-full
+               bg-secondary text-white shadow-400
+               transition-transform duration-200 ease-snap
+               group-hover:scale-110;
+    }
+
+    .project-facts {
+        @apply mt-6 flex flex-col gap-4 rounded-xl border border-border bg-white p-4
+               sm:flex-row sm:items-end sm:justify-between sm:p-5;
+    }
+
+    .tech-chip {
+        @apply rounded-full border border-border bg-muted px-3 py-1
+               text-[13px] font-medium text-black;
+    }
+
     .article-body {
         @apply mt-7 sm:mt-10;
     }
@@ -602,6 +629,15 @@
 
     .news-card_meta {
         @apply flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-1.5 sm:mb-3 text-black-100;
+    }
+
+    /* Play mark over a vlog's thumbnail. Sized relative to the picture so it
+       suits both the small phone row and the large lead tile. */
+    .news-card_play {
+        @apply absolute left-1/2 top-1/2 grid place-items-center
+               w-[26%] max-w-14 aspect-square -translate-x-1/2 -translate-y-1/2
+               rounded-full bg-black/70 text-white backdrop-blur-sm
+               pointer-events-none;
     }
 
     .news-card_badge {
@@ -735,6 +771,22 @@
 
     .news-form {
         @apply max-w-2xl mx-auto my-12 space-y-7 px-4 sm:px-6;
+    }
+
+    /* Vlog / Project choice at the top of the post form. */
+    .kind-switch {
+        @apply mt-3 grid gap-3 sm:grid-cols-2;
+    }
+
+    .kind-switch_option {
+        @apply flex items-center gap-3 rounded-xl border border-input bg-white p-4
+               text-left text-black-100
+               transition-colors duration-150 hover:border-black-400;
+    }
+
+    .kind-switch_option[aria-checked="true"] {
+        @apply border-secondary text-secondary;
+        box-shadow: inset 0 0 0 1px hsl(var(--secondary));
     }
 
     .form-label {
