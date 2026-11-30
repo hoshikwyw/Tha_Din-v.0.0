@@ -87,6 +87,16 @@ export const  NEWS_BY_ID_QUERY = defineQuery(`*[_type == "news" && _id == $id][0
         instagramLink
     }`)
 
+/** Exactly the fields the edit form needs to prefill itself. */
+export const NEWS_EDIT_QUERY = defineQuery(`*[_type == "news" && _id == $id][0]{
+        _id,
+        title,
+        description,
+        pitch,
+        image,
+        "categoryId": category._ref
+    }`)
+
 export const NEWS_VIEWS_QUERY = defineQuery(`
     *[_type == "news" && _id == $id][0]{
         _id, views

@@ -3,7 +3,7 @@
 import React, { startTransition, useActionState, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import MDEditor from "@uiw/react-md-editor"
-import { Send, X } from 'lucide-react'
+import { Save, Send, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { z } from 'zod'
 import FormField, { fieldA11y } from '@/components/shared/FormField'
@@ -19,17 +19,30 @@ import {
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { useFormFeedback } from '@/hooks/use-form-feedback'
-import { createNews, type ActionResponse } from '@/lib/actions'
+import { createNews, updateNews, type ActionResponse } from '@/lib/actions'
 import {
     DESCRIPTION_MAX,
     firstFieldErrors,
+    newsEditSchema,
     newsFormSchema,
+    pickedFile,
     TITLE_MAX,
 } from '@/lib/validation'
 
 type CategoryOption = { _id: string; title: string | null }
 
 type SelectedImage = { name: string; size: number; url: string }
+
+/** An existing story to edit. Leave it out and the form creates a new one. */
+export type EditableStory = {
+    _id: string
+    title: string
+    description: string
+    pitch: string
+    categoryId: string
+    /** The cover image the story has now, shown until another is chosen. */
+    imageUrl: string | null
+}
 
 const INITIAL_STATE: ActionResponse = { error: "", status: "INITIAL" }
 
@@ -47,12 +60,19 @@ const formatBytes = (bytes: number) =>
         ? `${Math.max(1, Math.round(bytes / 1024))} KB`
         : `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 
-const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
+const NewsForm = ({
+    categories,
+    story,
+}: {
+    categories: CategoryOption[]
+    story?: EditableStory
+}) => {
+    const isEdit = Boolean(story)
     const [errors, setErrors] = useState<Record<string, string>>({})
-    const [title, setTitle] = useState("")
-    const [description, setDescription] = useState("")
-    const [pitch, setPitch] = useState("")
-    const [category, setCategory] = useState("")
+    const [title, setTitle] = useState(story?.title ?? "")
+    const [description, setDescription] = useState(story?.description ?? "")
+    const [pitch, setPitch] = useState(story?.pitch ?? "")
+    const [category, setCategory] = useState(story?.categoryId ?? "")
     const [image, setImage] = useState<SelectedImage | null>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
     const { notifyPending, notifySuccess, notifyError } = useFormFeedback()
@@ -90,7 +110,15 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
     }, [imageUrl])
 
     // Closing the tab mid-draft used to lose everything silently.
-    const isDirty = Boolean(title || description || pitch || image)
+    // When editing, "dirty" means different from what was loaded — otherwise
+    // simply opening the edit page would trigger the leave-page warning.
+    const isDirty = story
+        ? title !== story.title ||
+          description !== story.description ||
+          pitch !== story.pitch ||
+          category !== story.categoryId ||
+          Boolean(image)
+        : Boolean(title || description || pitch || image)
     useEffect(() => {
         if (!isDirty) return
         const warn = (event: BeforeUnloadEvent) => event.preventDefault()
@@ -131,35 +159,44 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
         formData: FormData,
     ): Promise<ActionResponse> => {
         try {
-            await newsFormSchema.parseAsync({
+            const values = {
                 title: formData.get("title"),
                 description: formData.get("description"),
                 category: formData.get("category"),
-                image: formData.get("image"),
                 pitch,
-            })
+            }
+            if (story) {
+                await newsEditSchema.parseAsync({ ...values, image: pickedFile(formData.get("image")) })
+            } else {
+                await newsFormSchema.parseAsync({ ...values, image: formData.get("image") })
+            }
 
             setErrors({})
 
             // Uploading the image makes this the slowest action on the site,
             // so it gets a spinner toast that turns into the result.
-            const pendingId = notifyPending("Publishing your story…")
+            const failTitle = story ? "Could not save your changes" : "Could not publish this story"
+            const pendingId = notifyPending(story ? "Saving changes…" : "Publishing your story…")
             let result: ActionResponse
             try {
-                result = await createNews(prevState, formData, pitch)
+                result = story
+                    ? await updateNews(prevState, formData, pitch, story._id)
+                    : await createNews(prevState, formData, pitch)
             } catch {
-                notifyError("Could not publish this story", "Check your connection and try again.", pendingId)
+                notifyError(failTitle, "Check your connection and try again.", pendingId)
                 return { ...prevState, error: "Request failed", status: "ERROR" }
             }
 
             if (result.status === "SUCCESS") {
-                notifySuccess("Story published", pendingId)
+                notifySuccess(story ? "Changes saved" : "Story published", pendingId)
                 router.push(`/news/${result._id}`)
+                // The article page may be cached in the browser from before the edit.
+                if (story) router.refresh()
             } else {
                 // Previously only SUCCESS was handled, so a server-side
                 // rejection (not authorised, upload failed) left the form
                 // sitting there with no feedback at all.
-                notifyError("Could not publish this story", result.error || undefined, pendingId)
+                notifyError(failTitle, result.error || undefined, pendingId)
             }
 
             return result
@@ -285,8 +322,9 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
             <FormField
                 id="image"
                 label="Cover image"
-                hint={HINTS.image}
+                hint={isEdit ? `${HINTS.image} Leave empty to keep the current image.` : HINTS.image}
                 error={errors.image}
+                optional={isEdit}
             >
                 <input
                     ref={fileInputRef}
@@ -295,10 +333,19 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
                     type='file'
                     accept='image/jpeg,image/png,image/gif,image/webp'
                     className='form-file'
-                    required
+                    required={!isEdit}
                     onChange={handleImageChange}
                     {...fieldA11y("image", errors.image, HINTS.image)}
                 />
+                {!image && story?.imageUrl && (
+                    <div className='form-file-preview'>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={story.imageUrl} alt='' className='form-file-preview_img' />
+                        <p className='min-w-0 flex-1 text-sm font-semibold text-black'>
+                            Current cover image
+                        </p>
+                    </div>
+                )}
                 {image && (
                     <div className='form-file-preview'>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -352,7 +399,7 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
                 it the only cue is the visual spinner. */}
             <div className='flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end'>
                 <Button asChild variant='outline' size='lg'>
-                    <Link href='/'>Cancel</Link>
+                    <Link href={story ? `/news/${story._id}` : '/'}>Cancel</Link>
                 </Button>
                 <Button
                     type='submit'
@@ -364,7 +411,12 @@ const NewsForm = ({ categories }: { categories: CategoryOption[] }) => {
                     {isPending ? (
                         <>
                             <Spinner />
-                            Publishing…
+                            {isEdit ? "Saving…" : "Publishing…"}
+                        </>
+                    ) : isEdit ? (
+                        <>
+                            Save changes
+                            <Save aria-hidden="true" />
                         </>
                     ) : (
                         <>

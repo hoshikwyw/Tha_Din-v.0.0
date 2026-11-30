@@ -402,6 +402,24 @@ export type NEWS_BY_ID_QUERY_RESULT = {
 } | null;
 
 // Source: sanity/lib/queries.ts
+// Variable: NEWS_EDIT_QUERY
+// Query: *[_type == "news" && _id == $id][0]{        _id,        title,        description,        pitch,        image,        "categoryId": category._ref    }
+export type NEWS_EDIT_QUERY_RESULT = {
+  _id: string;
+  title: string | null;
+  description: string | null;
+  pitch: Markdown | null;
+  image: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  } | null;
+  categoryId: string | null;
+} | null;
+
+// Source: sanity/lib/queries.ts
 // Variable: NEWS_VIEWS_QUERY
 // Query: *[_type == "news" && _id == $id][0]{        _id, views    }
 export type NEWS_VIEWS_QUERY_RESULT = {
@@ -535,6 +553,7 @@ declare global {
     "{\n    \"total\": count(*[_type == 'news' && defined(slug.current)\n      && (!defined($search) || title match $search || description match $search || category->title match $search || author->name match $search)\n      && (!defined($category) || category->slug.current == $category)\n    ]),\n    \"items\": *[_type == 'news' && defined(slug.current)\n      && (!defined($search) || title match $search || description match $search || category->title match $search || author->name match $search)\n      && (!defined($category) || category->slug.current == $category)\n    ] | order(_createdAt desc) [$start...$end] {\n        _id,\n        title,\n        slug,\n        _createdAt,\n        author->{\n            _id, name, image, bio\n        },\n        views,\n        description,\n        image,\n        category->{ _id, title, slug }\n    }\n  }": NEWS_LATEST_QUERY_RESULT;
     "{\n    \"total\": count(*[_type == 'news' && defined(slug.current)\n      && (!defined($search) || title match $search || description match $search || category->title match $search || author->name match $search)\n      && (!defined($category) || category->slug.current == $category)\n    ]),\n    \"items\": *[_type == 'news' && defined(slug.current)\n      && (!defined($search) || title match $search || description match $search || category->title match $search || author->name match $search)\n      && (!defined($category) || category->slug.current == $category)\n    ] | order(coalesce(views, 0) desc, _createdAt desc) [$start...$end] {\n        _id,\n        title,\n        slug,\n        _createdAt,\n        author->{\n            _id, name, image, bio\n        },\n        views,\n        description,\n        image,\n        category->{ _id, title, slug }\n    }\n  }": NEWS_POPULAR_QUERY_RESULT;
     '*[_type == "news" && _id == $id][0]{\n        _id,\n        title,\n        slug,\n        _createdAt,\n        _updatedAt,\n        author->{\n            _id, name, username, image, bio\n        },\n        views,\n        description,\n        image,\n        category->{ _id, title, slug },\n        pitch,\n        facebookLink,\n        tiktokLink,\n        instagramLink\n    }': NEWS_BY_ID_QUERY_RESULT;
+    '*[_type == "news" && _id == $id][0]{\n        _id,\n        title,\n        description,\n        pitch,\n        image,\n        "categoryId": category._ref\n    }': NEWS_EDIT_QUERY_RESULT;
     '\n    *[_type == "news" && _id == $id][0]{\n        _id, views\n    }\n': NEWS_VIEWS_QUERY_RESULT;
     '\n    *[_type == "author" && id == $id][0]{\n        _id,\n        id,\n        name,\n        username,\n        image,\n        bio\n    }\n': AUTHOR_BY_GITHUB_ID_QUERY_RESULT;
     '\n    *[_type == "author" && _id == $id][0]{\n        _id,\n        id,\n        name,\n        username,\n        image,\n        bio\n    }\n': AUTHOR_BY_ID_QUERY_RESULT;

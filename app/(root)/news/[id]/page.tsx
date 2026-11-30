@@ -16,6 +16,7 @@ import sanitizeHtml from "sanitize-html";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import View from "@/components/news/View";
+import StoryAdminActions from "@/components/news/StoryAdminActions";
 import NewsCard, { NewsCardType } from "@/components/news/NewsCard";
 
 const md = markdownit();
@@ -198,6 +199,12 @@ const NewsDetailPage = async ({
             </li>
           </ul>
         </div>
+
+        {/* Streams in separately: checking the session must not hold up the
+            article for the readers who are not admins, which is nearly all. */}
+        <Suspense fallback={null}>
+          <StoryAdminActions id={id} title={post.title ?? "This story"} />
+        </Suspense>
       </section>
 
       <section className="section_container">

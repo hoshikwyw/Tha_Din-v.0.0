@@ -47,6 +47,21 @@ export const newsFormSchema = z.object({
   pitch: text("Story").trim().min(10, "The story must be at least 10 characters"),
 });
 
+/**
+ * Editing a story: the same rules, except a new cover image is optional — the
+ * story keeps the one it has unless another is chosen.
+ */
+export const newsEditSchema = newsFormSchema.extend({
+  image: newsFormSchema.shape.image.optional(),
+});
+
+/**
+ * A file input that was left empty still submits a zero-byte File. Treat that
+ * as "nothing chosen" so the optional rule above can apply.
+ */
+export const pickedFile = (value: unknown): File | undefined =>
+  value instanceof File && value.size > 0 ? value : undefined;
+
 export const categorySchema = z.object({
   title: text("Title")
     .trim()

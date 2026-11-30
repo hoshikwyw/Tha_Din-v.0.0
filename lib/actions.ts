@@ -5,7 +5,12 @@ import { revalidatePath } from "next/cache";
 import slugify from "slugify";
 import { parseServerActionResponse } from "./utils";
 import { requireAdmin } from "./admin";
-import { categorySchema, newsFormSchema } from "./validation";
+import {
+  categorySchema,
+  newsEditSchema,
+  newsFormSchema,
+  pickedFile,
+} from "./validation";
 import { writeClient } from "@/sanity/lib/write-client";
 
 export type ActionResponse = {
@@ -110,6 +115,168 @@ export const createNews = async (
 
     return parseServerActionResponse({
       error: "Could not publish this news item. Please try again.",
+      status: "ERROR",
+    });
+  }
+};
+
+/** What update and delete need to know about the story they are acting on. */
+type ExistingStory = {
+  _id: string;
+  authorId: string | null;
+  imageAssetId: string | null;
+};
+
+/**
+ * Look the story up by id before touching it. The id arrives from the client,
+ * so it is checked to be a published news document — not a draft, and not
+ * some other document type that happens to share the write token's reach.
+ */
+const findStory = async (id: unknown): Promise<ExistingStory | null> => {
+  if (typeof id !== "string" || !/^[A-Za-z0-9_-]+$/.test(id)) return null;
+
+  return writeClient.fetch<ExistingStory | null>(
+    `*[_type == "news" && _id == $id][0]{
+      _id,
+      "authorId": author._ref,
+      "imageAssetId": image.asset._ref
+    }`,
+    { id },
+  );
+};
+
+/** Every page that shows this story, so an edit or delete appears at once. */
+const revalidateStory = (story: ExistingStory) => {
+  revalidatePath("/");
+  revalidatePath(`/news/${story._id}`);
+  if (story.authorId) revalidatePath(`/user/${story.authorId}`);
+};
+
+export const updateNews = async (
+  _prevState: ActionResponse,
+  form: FormData,
+  pitch: string,
+  id: string,
+): Promise<ActionResponse> => {
+  // Any admin may edit any story, not only their own.
+  const session = await requireAdmin();
+  if (!session) return parseServerActionResponse(UNAUTHORIZED);
+
+  let values;
+  try {
+    values = await newsEditSchema.parseAsync({
+      title: form.get("title"),
+      description: form.get("description"),
+      category: form.get("category"),
+      image: pickedFile(form.get("image")),
+      pitch,
+    });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return parseServerActionResponse({
+        error: firstZodMessage(error),
+        status: "ERROR",
+      });
+    }
+    throw error;
+  }
+
+  try {
+    const story = await findStory(id);
+    if (!story) {
+      return parseServerActionResponse({
+        error: "This story no longer exists.",
+        status: "ERROR",
+      });
+    }
+
+    const changes: Record<string, unknown> = {
+      title: values.title,
+      description: values.description,
+      category: { _type: "reference", _ref: values.category },
+      pitch: values.pitch,
+    };
+
+    // The slug and the author are left alone: the URL is built from the id,
+    // and editing someone's story should not move it to the editor's profile.
+    if (values.image) {
+      const imageAsset = await writeClient.assets.upload("image", values.image, {
+        filename: values.image.name,
+      });
+      changes.image = {
+        _type: "image",
+        asset: { _type: "reference", _ref: imageAsset._id },
+      };
+    }
+
+    await writeClient.patch(story._id).set(changes).commit();
+    revalidateStory(story);
+
+    return parseServerActionResponse({
+      _id: story._id,
+      error: "",
+      status: "SUCCESS",
+    });
+  } catch (error) {
+    console.error("[updateNews] failed", error);
+
+    return parseServerActionResponse({
+      error: "Could not save your changes. Please try again.",
+      status: "ERROR",
+    });
+  }
+};
+
+export const deleteNews = async (id: string): Promise<ActionResponse> => {
+  // Any admin may delete any story, not only their own.
+  const session = await requireAdmin();
+  if (!session) return parseServerActionResponse(UNAUTHORIZED);
+
+  try {
+    const story = await findStory(id);
+    if (!story) {
+      return parseServerActionResponse({
+        error: "This story no longer exists.",
+        status: "ERROR",
+      });
+    }
+
+    // Sanity refuses to delete a document that something still points at, and
+    // playlists ("More stories") hold references to stories. Take the story
+    // out of those lists and delete it in one transaction, so it is never
+    // left half-removed.
+    const playlistIds = await writeClient.fetch<string[]>(
+      `*[_type == "playlist" && references($id)]._id`,
+      { id: story._id },
+    );
+
+    const transaction = writeClient.transaction();
+    for (const playlistId of playlistIds) {
+      transaction.patch(playlistId, (patch) =>
+        patch.unset([`select[_ref=="${story._id}"]`]),
+      );
+    }
+    transaction.delete(story._id);
+    await transaction.commit();
+
+    // The cover image is no use to anything else once the story is gone.
+    // Best effort: a failure here must not report the delete as failed.
+    if (story.imageAssetId) {
+      try {
+        await writeClient.delete(story.imageAssetId);
+      } catch (error) {
+        console.error("[deleteNews] could not remove the image asset", error);
+      }
+    }
+
+    revalidateStory(story);
+
+    return parseServerActionResponse({ error: "", status: "SUCCESS" });
+  } catch (error) {
+    console.error("[deleteNews] failed", error);
+
+    return parseServerActionResponse({
+      error: "Could not delete this story. Please try again.",
       status: "ERROR",
     });
   }

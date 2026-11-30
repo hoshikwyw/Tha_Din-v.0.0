@@ -334,6 +334,33 @@
                hover:bg-black hover:text-white hover:border-black;
     }
 
+    /* ---------- story admin + confirm dialog ---------- */
+
+    .story-admin {
+        @apply mt-6 flex flex-wrap items-center justify-center gap-2;
+    }
+
+    .confirm-dialog {
+        @apply w-[calc(100%-2rem)] max-w-md rounded-2xl border border-border
+               bg-white p-6 text-left text-black shadow-200;
+    }
+
+    .confirm-dialog::backdrop {
+        background: rgb(0 0 0 / 0.55);
+    }
+
+    .confirm-dialog_title {
+        @apply text-xl font-bold tracking-tight text-black;
+    }
+
+    .confirm-dialog_text {
+        @apply mt-2 text-[15px] leading-relaxed text-black-100;
+    }
+
+    .confirm-dialog_actions {
+        @apply mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end;
+    }
+
     /* ---------- pagination ---------- */
 
     .pagination {
