@@ -3,6 +3,7 @@ import { Pencil } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { getSessionWithRole } from "@/lib/admin";
+import { editPostHref } from "@/lib/posts";
 import DeleteStoryButton from "./DeleteStoryButton";
 
 /**
@@ -17,7 +18,7 @@ const StoryAdminActions = async ({ id, title }: { id: string; title: string }) =
   return (
     <div className="story-admin" role="group" aria-label="Manage this post">
       <Button asChild variant="outline" size="sm">
-        <Link href={`/news/${id}/edit`}>
+        <Link href={editPostHref(id)}>
           <Pencil aria-hidden="true" />
           Edit
         </Link>

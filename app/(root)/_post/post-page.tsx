@@ -9,7 +9,7 @@ import { resolveImageUrl } from "@/sanity/lib/image";
 import ImageWithFallback from "@/components/shared/ImageWithFallback";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Github } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import React, { Suspense } from "react";
 import markdownit from "markdown-it";
 import sanitizeHtml from "sanitize-html";
@@ -21,6 +21,8 @@ import ShareButton from "@/components/news/ShareButton";
 import ReadingProgress from "@/components/news/ReadingProgress";
 import YouTubePlayer from "@/components/news/YouTubePlayer";
 import { youtubeId, youtubeThumbnail } from "@/lib/youtube";
+import { postHref, postKind } from "@/lib/posts";
+import type { PostKind } from "@/lib/validation";
 import NewsCard, { NewsCardType } from "@/components/news/NewsCard";
 
 const md = markdownit();
@@ -72,12 +74,11 @@ const readingMinutes = (text: string) => {
 const ogImageFor = (image: unknown) =>
   resolveImageUrl(image, { width: 1200, height: 630 });
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}): Promise<Metadata> {
-  const { id } = await params;
+/**
+ * The page for one post, shared by /vlogs/[id] and /projects/[id]. Each route
+ * is a two-line file that calls into here with its kind.
+ */
+export async function postMetadata(id: string): Promise<Metadata> {
   // Memoised, so this does not cost a second Sanity round trip — the page
   // component below calls the same fetcher.
   const post = await getNewsById(id);
@@ -86,7 +87,7 @@ export async function generateMetadata({
     return { title: "Post not found", robots: { index: false, follow: false } };
   }
 
-  const url = absoluteUrl(`/news/${id}`);
+  const url = absoluteUrl(postHref(post));
   const image = ogImageFor(post.image) ?? youtubeThumbnail(post.youtubeUrl);
   const description = post.description ?? siteConfig.description;
 
@@ -95,15 +96,20 @@ export async function generateMetadata({
     description,
     alternates: { canonical: url },
     openGraph: {
-      type: "article",
+      // Social sites treat "video.other" links as playable video cards.
+      type: post.kind === "vlog" ? "video.other" : "article",
       title: post.title ?? siteConfig.name,
       description,
       url,
       siteName: siteConfig.name,
       locale: siteConfig.locale,
-      publishedTime: post._createdAt,
-      modifiedTime: post._updatedAt,
-      authors: post.author?.name ? [post.author.name] : undefined,
+      ...(post.kind === "vlog"
+        ? {}
+        : {
+            publishedTime: post._createdAt,
+            modifiedTime: post._updatedAt,
+            authors: post.author?.name ? [post.author.name] : undefined,
+          }),
       images: image ? [{ url: image, width: 1200, height: 630, alt: post.title ?? "" }] : undefined,
     },
     twitter: {
@@ -115,19 +121,17 @@ export async function generateMetadata({
   };
 }
 
-const NewsDetailPage = async ({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) => {
-  const id = (await params).id;
-
+export const PostPage = async ({ id, kind }: { id: string; kind: PostKind }) => {
   const [post, playlist] = await Promise.all([
     getNewsById(id),
     client.fetch(PLAYLIST_BY_SLUG_QUERY, { slug: "hot-feed" }, contentCache),
   ]);
 
   if (!post) return notFound();
+
+  // A vlog opened under /projects (or the reverse) is sent to its real
+  // address, so each post has exactly one URL for search engines and sharing.
+  if (postKind(post.kind) !== kind) permanentRedirect(postHref(post));
 
   const suggestPosts = playlist?.select ?? [];
   const parsedContent = sanitizeHtml(md.render(post?.pitch || ""), ARTICLE_HTML);
@@ -141,36 +145,45 @@ const NewsDetailPage = async ({
   const techStack = post.techStack ?? [];
   const hasProjectFacts = techStack.length > 0 || Boolean(post.demoUrl || post.repoUrl);
 
-  // NewsArticle structured data — what makes an article eligible for Google
-  // News and rich results.
-  const articleJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "NewsArticle",
-    headline: post.title,
-    description: post.description,
-    datePublished: post._createdAt,
-    dateModified: post._updatedAt,
-    mainEntityOfPage: { "@type": "WebPage", "@id": absoluteUrl(`/news/${id}`) },
-    ...(ogImage ? { image: [ogImage] } : {}),
-    ...(post.author?.name
-      ? {
-          author: {
-            "@type": "Person",
-            name: post.author.name,
-            url: absoluteUrl(`/user/${post.author._id}`),
-          },
-        }
-      : {}),
-    publisher: {
-      "@type": "Organization",
-      name: siteConfig.name,
-      logo: {
-        "@type": "ImageObject",
-        url: absoluteUrl("/logo.png"),
-      },
-    },
-    ...(categoryTitle ? { articleSection: categoryTitle } : {}),
-  };
+  const pageUrl = absoluteUrl(postHref(post));
+  const author = post.author?.name
+    ? {
+        "@type": "Person",
+        name: post.author.name,
+        url: absoluteUrl(`/user/${post.author._id}`),
+      }
+    : undefined;
+
+  // Structured data tells search engines what the page is. It used to say
+  // "NewsArticle" for everything. A vlog is described as a video — with the
+  // thumbnail, upload date and player address Google asks for — and a project
+  // as an ordinary article.
+  const articleJsonLd = videoId
+    ? {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: post.title,
+        description: post.description,
+        thumbnailUrl: [ogImage ?? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`],
+        uploadDate: post._createdAt,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}`,
+        contentUrl: `https://www.youtube.com/watch?v=${videoId}`,
+        mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
+        ...(author ? { author } : {}),
+      }
+    : {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: post.title,
+        description: post.description,
+        datePublished: post._createdAt,
+        dateModified: post._updatedAt,
+        mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
+        ...(ogImage ? { image: [ogImage] } : {}),
+        ...(author ? { author } : {}),
+        ...(categoryTitle ? { articleSection: categoryTitle } : {}),
+        ...(techStack.length > 0 ? { keywords: techStack.join(", ") } : {}),
+      };
 
   return (
     <div>
@@ -384,5 +397,3 @@ const NewsDetailPage = async ({
     </div>
   );
 };
-
-export default NewsDetailPage;

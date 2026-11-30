@@ -211,6 +211,7 @@ export const CATEGORIES_ADMIN_QUERY = defineQuery(`*[_type == "category"] | orde
 /** Minimal projection for app/sitemap.ts — ids and timestamps only. */
 export const NEWS_SITEMAP_QUERY = defineQuery(`*[_type == "news" && defined(slug.current)] | order(_updatedAt desc) {
   _id,
+  kind,
   _updatedAt
 }`);
 

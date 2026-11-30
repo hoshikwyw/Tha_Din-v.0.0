@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { postHref } from "@/lib/posts";
 import { siteConfig } from "@/lib/site";
 import { client } from "@/sanity/lib/client";
 import {
@@ -12,7 +13,7 @@ import {
  * Declared locally and kept deliberately loose: the fetches below sit in a
  * try/catch that falls back to empty lists, which needs plain array types.
  */
-type SitemapDoc = { _id: string; _updatedAt: string };
+type SitemapDoc = { _id: string; _updatedAt: string; kind?: string | null };
 type SitemapCategory = { slug?: { current?: string | null } | null };
 
 // Rebuild the sitemap at most hourly rather than on every crawler request.
@@ -44,8 +45,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
+  // The two sections of the site.
+  const sectionRoutes: MetadataRoute.Sitemap = ["vlog", "project"].map((kind) => ({
+    url: `${siteConfig.url}/?kind=${kind}`,
+    changeFrequency: "daily",
+    priority: 0.9,
+  }));
+
   const newsRoutes: MetadataRoute.Sitemap = news.map((item) => ({
-    url: `${siteConfig.url}/news/${item._id}`,
+    url: `${siteConfig.url}${postHref(item)}`,
     lastModified: new Date(item._updatedAt),
     changeFrequency: "weekly",
     priority: 0.8,
@@ -68,5 +76,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     }));
 
-  return [...staticRoutes, ...categoryRoutes, ...newsRoutes, ...authorRoutes];
+  return [...staticRoutes, ...sectionRoutes, ...categoryRoutes, ...newsRoutes, ...authorRoutes];
 }

@@ -22,6 +22,17 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  async redirects() {
+    return [
+      // The section pages are views of the home feed.
+      { source: "/vlogs", destination: "/?kind=vlog", permanent: true },
+      { source: "/projects", destination: "/?kind=project", permanent: true },
+      // Admin screens moved with the rest of the old /news addresses.
+      { source: "/news", destination: "/", permanent: true },
+      { source: "/news/create", destination: "/posts/new", permanent: true },
+      { source: "/news/:id/edit", destination: "/posts/:id/edit", permanent: true },
+    ];
+  },
   // Type errors now fail the build. They were being ignored, which is how the
   // broken `next-auth.d.ts` module augmentation went unnoticed.
   typescript: {

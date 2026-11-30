@@ -20,6 +20,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { useFormFeedback } from '@/hooks/use-form-feedback'
 import { createNews, updateNews, type ActionResponse } from '@/lib/actions'
+import { postHref } from '@/lib/posts'
 import {
     blankToUndefined,
     DEFAULT_POST_KIND,
@@ -217,7 +218,8 @@ const NewsForm = ({
 
             if (result.status === "SUCCESS") {
                 notifySuccess(story ? "Changes saved" : "Published", pendingId)
-                router.push(`/news/${result._id}`)
+                // The kind chosen in the form decides the address.
+                router.push(postHref({ _id: result._id as string, kind }))
                 // The article page may be cached in the browser from before the edit.
                 if (story) router.refresh()
             } else {
@@ -551,7 +553,7 @@ const NewsForm = ({
                 it the only cue is the visual spinner. */}
             <div className='flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end'>
                 <Button asChild variant='outline' size='lg'>
-                    <Link href={story ? `/news/${story._id}` : '/'}>Cancel</Link>
+                    <Link href={story ? postHref(story) : '/'}>Cancel</Link>
                 </Button>
                 <Button
                     type='submit'

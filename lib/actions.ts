@@ -199,7 +199,9 @@ const findStory = async (id: unknown): Promise<ExistingStory | null> => {
 /** Every page that shows this story, so an edit or delete appears at once. */
 const revalidateStory = (story: ExistingStory) => {
   revalidatePath("/");
-  revalidatePath(`/news/${story._id}`);
+  // Both, because an edit can move a post from one kind to the other.
+  revalidatePath(`/vlogs/${story._id}`);
+  revalidatePath(`/projects/${story._id}`);
   if (story.authorId) revalidatePath(`/user/${story.authorId}`);
 };
 
@@ -388,7 +390,7 @@ export const createCategory = async (
     });
 
     revalidatePath("/categories");
-    revalidatePath("/news/create");
+    revalidatePath("/posts/new");
 
     return parseServerActionResponse({
       ...result,

@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { resolveCategorySlug, resolveCategoryTitle } from "@/sanity/lib/category";
 import { resolveImageUrl } from "@/sanity/lib/image";
 import { youtubeCover } from "@/lib/youtube";
+import { postHref } from "@/lib/posts";
 
 /**
  * Only the fields the card reads. It used to be derived from the full `News`
@@ -54,8 +55,7 @@ type NewsCardProps = {
  * the headline link on the image (which screen readers would announce twice).
  */
 const NewsCard = ({ post, featured = false, priority = false }: NewsCardProps) => {
-  const { _createdAt, views, author, title, category, _id, image, description } =
-    post;
+  const { _createdAt, views, author, title, category, image, description } = post;
   const imageSize = featured
     ? { width: 1200, height: 750 }
     : { width: 800, height: 500 };
@@ -66,7 +66,7 @@ const NewsCard = ({ post, featured = false, priority = false }: NewsCardProps) =
 
   const categoryTitle = resolveCategoryTitle(category);
   const categorySlug = resolveCategorySlug(category);
-  const href = `/news/${_id}`;
+  const href = postHref(post);
 
   return (
     <li className={cn("news-card group", featured && "news-card--featured")}>

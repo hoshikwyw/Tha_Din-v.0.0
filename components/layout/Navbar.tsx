@@ -40,7 +40,7 @@ const Navbar = async () => {
           {isAdmin && (
             <>
               <NavLink
-                href="/news/create"
+                href="/posts/new"
                 label="New post"
                 icon={<BadgePlus className="size-5" />}
               />

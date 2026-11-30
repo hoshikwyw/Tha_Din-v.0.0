@@ -4,6 +4,7 @@ import React from 'react'
 import EmptyState from '@/components/shared/EmptyState'
 import { Button } from '@/components/ui/button'
 import { PAGE_SIZE } from '@/lib/news-filters'
+import { NEW_POST_HREF } from '@/lib/posts'
 import { client, contentCache } from '@/sanity/lib/client'
 import { NEWS_BY_AUTHOR_QUERY } from '@/sanity/lib/queries'
 import NewsCard, { NewsCardType } from './NewsCard'
@@ -50,7 +51,7 @@ const UserNews = async ({ id, page = 1, isOwner = false, canCreate = false }: Us
                 action={
                     canCreate ? (
                         <Button asChild>
-                            <Link href="/news/create">New post</Link>
+                            <Link href={NEW_POST_HREF}>New post</Link>
                         </Button>
                     ) : undefined
                 }

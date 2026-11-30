@@ -11,7 +11,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           "/api/",
           "/studio", // Sanity Studio — admin surface, never useful in search
-          "/news/create",
+          "/posts/", // admin screens: new post, edit post
           "/categories",
           "/?query=", // search result pages are noindex; skip the crawl budget
         ],
